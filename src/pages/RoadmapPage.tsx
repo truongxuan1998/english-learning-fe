@@ -3,9 +3,11 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { HStack } from '@astryxdesign/core/HStack';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import { useNavigate } from 'react-router-dom';
 import { ApiError, roadmapApi } from '../services/api';
 import type { LearningPath, LearningPathDetail, LearningPathItem } from '../types/api';
@@ -31,22 +33,25 @@ export function RoadmapPage() {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [error, setError] = useState('');
 
-  const loadPaths = useCallback(async (preferredSlug?: string) => {
-    try {
-      const list = await roadmapApi.listPaths();
-      setPaths(list);
-      const target = preferredSlug || selectedSlug || list[0]?.slug || '';
-      if (target) {
-        setSelectedSlug(target);
-        const d = await roadmapApi.getPath(target);
-        setDetail(d);
+  const loadPaths = useCallback(
+    async (preferredSlug?: string) => {
+      try {
+        const list = await roadmapApi.listPaths();
+        setPaths(list);
+        const target = preferredSlug || selectedSlug || list[0]?.slug || '';
+        if (target) {
+          setSelectedSlug(target);
+          const d = await roadmapApi.getPath(target);
+          setDetail(d);
+        }
+      } catch (err) {
+        setError(err instanceof ApiError ? err.message : 'Không tải được lộ trình học');
+      } finally {
+        setLoading(false);
       }
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Không tải được lộ trình học');
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedSlug]);
+    },
+    [selectedSlug],
+  );
 
   useEffect(() => {
     void loadPaths();
@@ -92,37 +97,39 @@ export function RoadmapPage() {
 
   if (loading) {
     return (
-      <div className="el-row-wrap">
+      <HStack gap={2} align="center">
         <Spinner />
         <Text>Đang tải lộ trình học...</Text>
-      </div>
+      </HStack>
     );
   }
 
+  const nextRecommended = detail?.items.find((i) => i.status !== 'completed') ?? null;
+
   return (
-    <div className="el-stack-lg">
-      <div className="el-stack-sm">
+    <VStack gap={6}>
+      <VStack gap={1}>
         <Text type="display-3" weight="bold" as="h1">
           Lộ trình Ngữ pháp → Giao tiếp
         </Text>
         <Text type="supporting">
           Học tuần tự từng chặng để nắm chắc cấu trúc câu trước khi thực hành hội thoại.
         </Text>
-      </div>
+      </VStack>
 
       {error && <Banner status="error" title={error} />}
 
       <div className="el-grid-two">
-        <div className="el-stack-md">
+        <VStack gap={3}>
           {paths.map((p) => (
             <Card key={p.id} padding={4} variant={p.slug === selectedSlug ? 'muted' : 'default'}>
-              <div className="el-stack-sm">
-                <div className="el-row-between">
+              <VStack gap={2}>
+                <HStack justify="between" align="center">
                   <Badge variant="info" label={p.level} />
                   <Text type="supporting">
                     {p.completed_items}/{p.total_items} bước
                   </Text>
-                </div>
+                </HStack>
                 <Text type="large" weight="semibold">
                   {p.title}
                 </Text>
@@ -134,35 +141,47 @@ export function RoadmapPage() {
                   size="sm"
                   onClick={() => handleSelectPath(p.slug)}
                 />
-              </div>
+              </VStack>
             </Card>
           ))}
-        </div>
+        </VStack>
 
         <div>
           {detail && (
             <Card padding={5}>
-              <div className="el-stack-md">
-                <div className="el-stack-sm">
-                  <div className="el-row-between">
+              <VStack gap={4}>
+                <VStack gap={2}>
+                  <HStack justify="between" align="center" wrap="wrap">
                     <Badge variant="info" label={`CEFR ${detail.path.level}`} />
                     <Badge variant="success" label={`${detail.path.progress_percent}% hoàn thành`} />
-                  </div>
+                  </HStack>
                   <Text type="display-3" weight="bold" as="h2">
                     {detail.path.title}
                   </Text>
                   <Text type="supporting">Mục tiêu đầu ra: {detail.path.target_outcome}</Text>
-                </div>
+                </VStack>
 
-                <div className="el-stack-md">
-                  {detail.items.map((item) => (
+                {nextRecommended && (
+                  <Banner
+                    status="info"
+                    title={`Gợi ý bước tiếp theo: ${nextRecommended.title}`}
+                    description={nextRecommended.description}
+                    endContent={
+                      <Button label="Học ngay" size="sm" variant="primary" onClick={() => handleOpenItem(nextRecommended)} />
+                    }
+                  />
+                )}
+
+                <VStack gap={3}>
+                  {detail.items.map((item, idx) => (
                     <Card key={item.id} padding={4} variant="muted">
-                      <div className="el-stack-sm">
-                        <div className="el-row-between">
-                          <div className="el-row-wrap">
+                      <VStack gap={2}>
+                        <HStack justify="between" align="center" wrap="wrap" gap={2}>
+                          <HStack gap={2} align="center" wrap="wrap">
+                            <Badge variant="neutral" label={`Bước ${idx + 1}`} />
                             <Badge variant="neutral" label={TYPE_LABELS[item.item_type]} />
                             <Text type="supporting">~{item.estimated_minutes} phút</Text>
-                          </div>
+                          </HStack>
                           <Badge
                             variant={
                               item.status === 'completed'
@@ -173,14 +192,14 @@ export function RoadmapPage() {
                             }
                             label={STATUS_LABELS[item.status]}
                           />
-                        </div>
+                        </HStack>
 
                         <Text type="large" weight="semibold">
                           {item.title}
                         </Text>
                         <Text type="supporting">{item.description}</Text>
 
-                        <div className="el-row-wrap">
+                        <HStack gap={2} wrap="wrap">
                           <Button label="Vào học" variant="primary" size="sm" onClick={() => handleOpenItem(item)} />
                           {item.status !== 'completed' && (
                             <Button
@@ -200,16 +219,16 @@ export function RoadmapPage() {
                               onClick={() => handleToggleStatus(item, 'in_progress')}
                             />
                           )}
-                        </div>
-                      </div>
+                        </HStack>
+                      </VStack>
                     </Card>
                   ))}
-                </div>
-              </div>
+                </VStack>
+              </VStack>
             </Card>
           )}
         </div>
       </div>
-    </div>
+    </VStack>
   );
 }

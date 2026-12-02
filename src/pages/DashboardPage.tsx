@@ -3,12 +3,25 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { HStack } from '@astryxdesign/core/HStack';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { Spinner } from '@astryxdesign/core/Spinner';
+import { Table, type TableColumn } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import { useNavigate } from 'react-router-dom';
 import { ApiError, progressApi } from '../services/api';
-import type { ProgressOverview } from '../types/api';
+import type { ProgressOverview, StudyLogDay } from '../types/api';
+
+type StudyLogRow = StudyLogDay & Record<string, unknown>;
+
+const STUDY_LOG_COLUMNS: TableColumn<StudyLogRow>[] = [
+  { key: 'study_date', header: 'Ngày' },
+  { key: 'minutes_spent', header: 'Phút học', align: 'end' },
+  { key: 'exercises_done', header: 'Bài tập ngữ pháp', align: 'end' },
+  { key: 'vocab_reviewed', header: 'Từ vựng ôn', align: 'end' },
+  { key: 'speaking_turns', header: 'Lượt giao tiếp AI', align: 'end' },
+];
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -36,10 +49,10 @@ export function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="el-row-wrap">
+      <HStack gap={2} align="center">
         <Spinner />
         <Text>Đang tải tổng quan học tập...</Text>
-      </div>
+      </HStack>
     );
   }
 
@@ -49,55 +62,66 @@ export function DashboardPage() {
 
   const dailyGoal = Math.max(1, data.profile.daily_goal_minutes);
   const todayPercent = Math.min(100, Math.round((data.today.minutes_spent * 100) / dailyGoal));
+  const goalReached = data.today.minutes_spent >= dailyGoal;
+  const rows: StudyLogRow[] = data.recent_days.map((d) => ({ ...d }));
 
   return (
-    <div className="el-stack-lg">
-      <div className="el-row-between">
-        <div className="el-stack-sm">
+    <VStack gap={6}>
+      <HStack justify="between" align="center" wrap="wrap" gap={3}>
+        <VStack gap={1}>
           <Text type="display-3" weight="bold" as="h1">
             Xin chào, {data.profile.display_name}
           </Text>
           <Text type="supporting">
-            Trình độ mục tiêu: {data.profile.current_level} • Mục tiêu {data.profile.daily_goal_minutes} phút/ngày
+            Trình độ {data.profile.current_level} • Mục tiêu {data.profile.daily_goal_minutes} phút/ngày
           </Text>
-        </div>
-        <div className="el-row-wrap">
+        </VStack>
+        <HStack gap={2} wrap="wrap">
           <Button label="Học theo lộ trình" variant="primary" onClick={() => navigate('/roadmap')} />
           <Button label="Luyện giao tiếp AI" variant="secondary" onClick={() => navigate('/speak')} />
-        </div>
-      </div>
+        </HStack>
+      </HStack>
 
       <div className="el-grid-stats">
         <Card padding={4}>
-          <div className="el-stack-sm">
+          <VStack gap={2}>
             <Text type="supporting">Chuỗi ngày học (Streak)</Text>
-            <Text type="display-2" weight="bold">
+            <Text type="display-2" weight="bold" hasTabularNumbers>
               {data.current_streak_days} ngày
             </Text>
             <Badge
               variant={data.current_streak_days > 0 ? 'success' : 'neutral'}
               label={data.current_streak_days > 0 ? 'Đang giữ nhịp tốt' : 'Học 1 bài hôm nay để mở streak'}
             />
-          </div>
+          </VStack>
         </Card>
 
         <Card padding={4}>
-          <div className="el-stack-sm">
-            <Text type="supporting">Hôm nay ({data.today.study_date})</Text>
-            <Text type="display-2" weight="bold">
+          <VStack gap={2}>
+            <HStack justify="between" align="center">
+              <Text type="supporting">Hôm nay ({data.today.study_date})</Text>
+              {goalReached && <Badge variant="success" label="Đạt mục tiêu" />}
+            </HStack>
+            <Text type="display-2" weight="bold" hasTabularNumbers>
               {data.today.minutes_spent} / {dailyGoal} phút
             </Text>
-            <ProgressBar label="Mục tiêu hôm nay" isLabelHidden value={todayPercent} max={100} variant="accent" />
+            <ProgressBar
+              label="Mục tiêu hôm nay"
+              isLabelHidden
+              value={todayPercent}
+              max={100}
+              variant={goalReached ? 'success' : 'accent'}
+            />
             <Text type="supporting">
               {data.today.exercises_done} bài tập • {data.today.vocab_reviewed} từ • {data.today.speaking_turns} lượt nói
             </Text>
-          </div>
+          </VStack>
         </Card>
 
         <Card padding={4}>
-          <div className="el-stack-sm">
+          <VStack gap={2}>
             <Text type="supporting">Lộ trình tổng thể</Text>
-            <Text type="display-2" weight="bold">
+            <Text type="display-2" weight="bold" hasTabularNumbers>
               {data.roadmap.progress_percent}%
             </Text>
             <ProgressBar
@@ -110,63 +134,40 @@ export function DashboardPage() {
             <Text type="supporting">
               Hoàn thành {data.roadmap.completed_items}/{data.roadmap.total_items} bước
             </Text>
-          </div>
+          </VStack>
         </Card>
 
         <Card padding={4}>
-          <div className="el-stack-sm">
+          <VStack gap={2}>
             <Text type="supporting">Ngữ pháp & Từ vựng SRS</Text>
-            <Text type="display-2" weight="bold">
+            <Text type="display-2" weight="bold" hasTabularNumbers>
               {data.grammar.accuracy_percent}% đúng
             </Text>
             <Text type="supporting">
               {data.vocab.due_today} từ cần ôn hôm nay • {data.vocab.mastered_words}/{data.vocab.total_words} từ đã thuộc
             </Text>
-          </div>
+          </VStack>
         </Card>
       </div>
 
       <Card padding={5}>
-        <div className="el-stack-md">
-          <div className="el-row-between">
+        <VStack gap={4}>
+          <HStack justify="between" align="center" wrap="wrap" gap={2}>
             <Text type="large" weight="semibold" as="h2">
               Nhật ký học tập 14 ngày gần nhất
             </Text>
             <Button label="Ôn từ vựng ngay" size="sm" onClick={() => navigate('/vocab')} />
-          </div>
+          </HStack>
 
-          {data.recent_days.length === 0 ? (
+          {rows.length === 0 ? (
             <Text type="supporting">
               Chưa có hoạt động nào được ghi nhận. Hãy bắt đầu từ một bài Ngữ pháp hoặc Từ vựng SRS!
             </Text>
           ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table className="el-table">
-                <thead>
-                  <tr>
-                    <th>Ngày</th>
-                    <th>Phút học</th>
-                    <th>Bài tập ngữ pháp</th>
-                    <th>Từ vựng ôn</th>
-                    <th>Lượt giao tiếp AI</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.recent_days.map((day) => (
-                    <tr key={day.study_date}>
-                      <td>{day.study_date}</td>
-                      <td>{day.minutes_spent}</td>
-                      <td>{day.exercises_done}</td>
-                      <td>{day.vocab_reviewed}</td>
-                      <td>{day.speaking_turns}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table data={rows} columns={STUDY_LOG_COLUMNS} idKey="study_date" density="balanced" />
           )}
-        </div>
+        </VStack>
       </Card>
-    </div>
+    </VStack>
   );
 }

@@ -2,8 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { HStack } from '@astryxdesign/core/HStack';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
+import { VStack } from '@astryxdesign/core/VStack';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { ApiError, authApi } from '../services/api';
@@ -105,8 +108,8 @@ export function AuthPage() {
   };
 
   const titles: Record<AuthMode, string> = {
-    login: 'Đăng nhập',
-    register: 'Tạo tài khoản học tiếng Anh',
+    login: 'Chào mừng trở lại',
+    register: 'Tạo tài khoản mới',
     forgot: 'Quên mật khẩu',
     reset: 'Đặt lại mật khẩu mới',
   };
@@ -115,140 +118,159 @@ export function AuthPage() {
     <div className="el-auth-wrap">
       <div className="el-auth-card">
         <Card padding={6} elevation="low">
-          <form className="el-stack-md" onSubmit={handleSubmit}>
-            <div className="el-stack-sm">
-              <Text type="display-3" weight="bold" as="h1">
-                {titles[mode]}
-              </Text>
-              <Text type="supporting">
-                Ôn luyện từ ngữ pháp nền tảng đến giao tiếp thực tế cùng AI.
-              </Text>
-            </div>
+          <form onSubmit={handleSubmit}>
+            <VStack gap={4}>
+              <VStack gap={1}>
+                <Text type="display-3" weight="bold" as="h1">
+                  {titles[mode]}
+                </Text>
+                <Text type="supporting">
+                  English Path — Lộ trình ôn luyện từ ngữ pháp đến giao tiếp AI.
+                </Text>
+              </VStack>
 
-            {errorMsg && <Banner status="error" title={errorMsg} />}
-            {infoMsg && <Banner status="success" title={infoMsg} />}
-            {devToken && (
-              <Banner
-                status="info"
-                title="Dev Reset Token (chỉ hiện ở local)"
-                description={`Token: ${devToken}`}
-                endContent={
-                  <Button label="Dùng token này" size="sm" onClick={() => switchMode('reset')} />
-                }
-              />
-            )}
+              {(mode === 'login' || mode === 'register') && (
+                <SegmentedControl
+                  label="Chọn chế độ tài khoản"
+                  layout="fill"
+                  value={mode}
+                  onChange={(val) => switchMode(val as AuthMode)}
+                >
+                  <SegmentedControlItem value="login" label="Đăng nhập" />
+                  <SegmentedControlItem value="register" label="Đăng ký" />
+                </SegmentedControl>
+              )}
 
-            {(mode === 'login' || mode === 'register' || mode === 'forgot') && (
-              <TextInput
-                type="email"
-                label="Email"
-                value={email}
-                onChange={setEmail}
-                placeholder="you@example.com"
-                isRequired
-                width="100%"
-              />
-            )}
-
-            {(mode === 'login' || mode === 'register') && (
-              <TextInput
-                type="password"
-                label="Mật khẩu"
-                value={password}
-                onChange={setPassword}
-                placeholder="Tối thiểu 8 ký tự"
-                isRequired
-                width="100%"
-              />
-            )}
-
-            {mode === 'register' && (
-              <>
-                <TextInput
-                  label="Tên hiển thị"
-                  value={displayName}
-                  onChange={setDisplayName}
-                  placeholder="Ví dụ: Xuân"
-                  width="100%"
+              {errorMsg && <Banner status="error" title={errorMsg} />}
+              {infoMsg && <Banner status="success" title={infoMsg} />}
+              {devToken && (
+                <Banner
+                  status="info"
+                  title="Dev Reset Token (chỉ hiện ở local)"
+                  description={`Token: ${devToken}`}
+                  endContent={<Button label="Dùng token này" size="sm" onClick={() => switchMode('reset')} />}
                 />
-                <div className="el-row-wrap">
-                  <div className="el-field" style={{ flex: 1 }}>
-                    <Text type="label" as="label" weight="medium">
-                      Trình độ hiện tại
-                    </Text>
-                    <select
-                      className="el-select"
-                      value={level}
-                      onChange={(e) => setLevel(e.target.value as CEFRLevel)}
-                    >
-                      {CEFR_LEVELS.map((lv) => (
-                        <option key={lv} value={lv}>
-                          {lv}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <TextInput
-                      label="Mục tiêu phút/ngày"
-                      value={dailyGoal}
-                      onChange={setDailyGoal}
-                      placeholder="15"
-                      width="100%"
-                    />
-                  </div>
-                </div>
-              </>
-            )}
+              )}
 
-            {mode === 'reset' && (
-              <>
+              {(mode === 'login' || mode === 'register' || mode === 'forgot') && (
                 <TextInput
-                  label="Mã xác nhận (Reset Token)"
-                  value={resetToken}
-                  onChange={setResetToken}
+                  type="email"
+                  label="Email"
+                  value={email}
+                  onChange={setEmail}
+                  placeholder="you@example.com"
+                  autoComplete="email"
                   isRequired
                   width="100%"
                 />
+              )}
+
+              {(mode === 'login' || mode === 'register') && (
                 <TextInput
                   type="password"
-                  label="Mật khẩu mới"
-                  value={newPassword}
-                  onChange={setNewPassword}
+                  label="Mật khẩu"
+                  value={password}
+                  onChange={setPassword}
                   placeholder="Tối thiểu 8 ký tự"
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  status={
+                    mode === 'register' && password.length > 0 && password.length < 8
+                      ? { type: 'warning', message: 'Mật khẩu cần ít nhất 8 ký tự' }
+                      : undefined
+                  }
                   isRequired
                   width="100%"
                 />
-              </>
-            )}
-
-            <Button
-              type="submit"
-              variant="primary"
-              width="100%"
-              isLoading={submitting}
-              label={
-                mode === 'login'
-                  ? 'Đăng nhập'
-                  : mode === 'register'
-                    ? 'Đăng ký tài khoản'
-                    : mode === 'forgot'
-                      ? 'Gửi yêu cầu đặt lại mật khẩu'
-                      : 'Xác nhận đổi mật khẩu'
-              }
-            />
-
-            <div className="el-row-between">
-              {mode !== 'login' ? (
-                <Button label="Quay lại đăng nhập" variant="ghost" size="sm" onClick={() => switchMode('login')} />
-              ) : (
-                <Button label="Quên mật khẩu?" variant="ghost" size="sm" onClick={() => switchMode('forgot')} />
               )}
 
-              {mode !== 'register' && (
-                <Button label="Chưa có tài khoản? Đăng ký" variant="ghost" size="sm" onClick={() => switchMode('register')} />
+              {mode === 'register' && (
+                <>
+                  <TextInput
+                    label="Tên hiển thị"
+                    value={displayName}
+                    onChange={setDisplayName}
+                    placeholder="Ví dụ: Xuân"
+                    width="100%"
+                  />
+                  <HStack gap={3} wrap="wrap">
+                    <VStack gap={1} style={{ flex: 1, minWidth: 140 }}>
+                      <Text type="label" as="label" weight="medium">
+                        Trình độ hiện tại
+                      </Text>
+                      <select
+                        className="el-select"
+                        value={level}
+                        onChange={(e) => setLevel(e.target.value as CEFRLevel)}
+                      >
+                        {CEFR_LEVELS.map((lv) => (
+                          <option key={lv} value={lv}>
+                            {lv}
+                          </option>
+                        ))}
+                      </select>
+                    </VStack>
+                    <div style={{ flex: 1, minWidth: 140 }}>
+                      <TextInput
+                        label="Mục tiêu phút/ngày"
+                        value={dailyGoal}
+                        onChange={setDailyGoal}
+                        placeholder="15"
+                        width="100%"
+                      />
+                    </div>
+                  </HStack>
+                </>
               )}
-            </div>
+
+              {mode === 'reset' && (
+                <>
+                  <TextInput
+                    label="Mã xác nhận (Reset Token)"
+                    value={resetToken}
+                    onChange={setResetToken}
+                    isRequired
+                    width="100%"
+                  />
+                  <TextInput
+                    type="password"
+                    label="Mật khẩu mới"
+                    value={newPassword}
+                    onChange={setNewPassword}
+                    placeholder="Tối thiểu 8 ký tự"
+                    autoComplete="new-password"
+                    isRequired
+                    width="100%"
+                  />
+                </>
+              )}
+
+              <Button
+                type="submit"
+                variant="primary"
+                width="100%"
+                isLoading={submitting}
+                label={
+                  mode === 'login'
+                    ? 'Đăng nhập'
+                    : mode === 'register'
+                      ? 'Đăng ký tài khoản'
+                      : mode === 'forgot'
+                        ? 'Gửi yêu cầu đặt lại mật khẩu'
+                        : 'Xác nhận đổi mật khẩu'
+                }
+              />
+
+              <HStack justify="between" align="center" wrap="wrap">
+                {mode !== 'login' ? (
+                  <Button label="Quay lại đăng nhập" variant="ghost" size="sm" onClick={() => switchMode('login')} />
+                ) : (
+                  <Button label="Quên mật khẩu?" variant="ghost" size="sm" onClick={() => switchMode('forgot')} />
+                )}
+                {mode === 'forgot' && (
+                  <Button label="Đã có mã xác nhận?" variant="ghost" size="sm" onClick={() => switchMode('reset')} />
+                )}
+              </HStack>
+            </VStack>
           </form>
         </Card>
       </div>

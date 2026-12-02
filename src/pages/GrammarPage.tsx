@@ -3,16 +3,22 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { HStack } from '@astryxdesign/core/HStack';
 import { Markdown } from '@astryxdesign/core/Markdown';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
+import { VStack } from '@astryxdesign/core/VStack';
 import { useSearchParams } from 'react-router-dom';
 import { ApiError, grammarApi } from '../services/api';
 import type { GrammarTopic, GrammarTopicDetail, SubmitExerciseResponse } from '../types/api';
 
+const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
 export function GrammarPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [levelFilter, setLevelFilter] = useState('');
   const [topics, setTopics] = useState<GrammarTopic[]>([]);
   const [selectedSlug, setSelectedSlug] = useState(searchParams.get('slug') ?? '');
   const [detail, setDetail] = useState<GrammarTopicDetail | null>(null);
@@ -24,13 +30,19 @@ export function GrammarPage() {
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
     grammarApi
-      .listTopics()
+      .listTopics(levelFilter)
       .then((list) => {
         if (!active) return;
         setTopics(list);
-        const slug = searchParams.get('slug') || list[0]?.slug || '';
-        setSelectedSlug(slug);
+        const requested = searchParams.get('slug') ?? '';
+        const hasRequested = requested && list.some((t) => t.slug === requested);
+        setSelectedSlug((prev) => {
+          if (hasRequested) return requested;
+          if (prev && list.some((t) => t.slug === prev)) return prev;
+          return list[0]?.slug ?? '';
+        });
       })
       .catch((err) => {
         if (active) setError(err instanceof ApiError ? err.message : 'Không tải được danh sách ngữ pháp');
@@ -41,10 +53,13 @@ export function GrammarPage() {
     return () => {
       active = false;
     };
-  }, [searchParams]);
+  }, [levelFilter, searchParams]);
 
   useEffect(() => {
-    if (!selectedSlug) return;
+    if (!selectedSlug) {
+      setDetail(null);
+      return;
+    }
     let active = true;
     setError('');
     grammarApi
@@ -83,133 +98,163 @@ export function GrammarPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="el-row-wrap">
-        <Spinner />
-        <Text>Đang tải bài học ngữ pháp...</Text>
-      </div>
-    );
-  }
+  const answeredCount = Object.keys(results).length;
+  const correctCount = Object.values(results).filter((r) => r.is_correct).length;
 
   return (
-    <div className="el-stack-lg">
-      <div className="el-stack-sm">
-        <Text type="display-3" weight="bold" as="h1">
-          Ngữ pháp & Bài tập thực hành
-        </Text>
-        <Text type="supporting">Đọc lý thuyết ngắn gọn, làm bài tập và xem giải thích ngay lập tức.</Text>
-      </div>
+    <VStack gap={6}>
+      <HStack justify="between" align="center" wrap="wrap" gap={3}>
+        <VStack gap={1}>
+          <Text type="display-3" weight="bold" as="h1">
+            Ngữ pháp & Bài tập thực hành
+          </Text>
+          <Text type="supporting">Lọc theo trình độ, đọc lý thuyết ngắn gọn và kiểm tra đáp án ngay.</Text>
+        </VStack>
+
+        <SegmentedControl
+          label="Lọc theo cấp độ CEFR"
+          size="sm"
+          value={levelFilter}
+          onChange={setLevelFilter}
+        >
+          <SegmentedControlItem value="" label="Tất cả" />
+          <SegmentedControlItem value="A1" label="A1" />
+          <SegmentedControlItem value="A2" label="A2" />
+          <SegmentedControlItem value="B1" label="B1" />
+          <SegmentedControlItem value="B2" label="B2" />
+        </SegmentedControl>
+      </HStack>
 
       {error && <Banner status="error" title={error} />}
 
-      <div className="el-grid-two">
-        <div className="el-stack-sm">
-          {topics.map((t) => (
-            <Card key={t.id} padding={3} variant={t.slug === selectedSlug ? 'muted' : 'default'}>
-              <div className="el-stack-sm">
-                <div className="el-row-between">
-                  <Badge variant="info" label={t.level} />
-                </div>
-                <Text weight="semibold">{t.title}</Text>
-                <Text type="supporting">{t.summary}</Text>
-                <Button
-                  label={t.slug === selectedSlug ? 'Đang học' : 'Mở bài'}
-                  size="sm"
-                  variant={t.slug === selectedSlug ? 'primary' : 'secondary'}
-                  onClick={() => handleSelectTopic(t.slug)}
-                />
-              </div>
-            </Card>
-          ))}
-        </div>
-
-        <div className="el-stack-md">
-          {detail && (
-            <>
-              <Card padding={5}>
-                <div className="el-stack-md">
-                  <div className="el-row-between">
-                    <Text type="display-3" weight="bold" as="h2">
-                      {detail.topic.title}
-                    </Text>
-                    <Badge variant="info" label={detail.topic.level} />
-                  </div>
-                  <Markdown>{detail.topic.content_md || detail.topic.summary}</Markdown>
-                </div>
+      {loading ? (
+        <HStack gap={2} align="center">
+          <Spinner />
+          <Text>Đang tải bài học ngữ pháp...</Text>
+        </HStack>
+      ) : topics.length === 0 ? (
+        <Banner status="info" title="Chưa có bài học nào ở cấp độ này" />
+      ) : (
+        <div className="el-grid-two">
+          <VStack gap={2}>
+            {topics.map((t) => (
+              <Card key={t.id} padding={3} variant={t.slug === selectedSlug ? 'muted' : 'default'}>
+                <VStack gap={2}>
+                  <HStack justify="between" align="center">
+                    <Badge variant="info" label={t.level} />
+                  </HStack>
+                  <Text weight="semibold">{t.title}</Text>
+                  <Text type="supporting">{t.summary}</Text>
+                  <Button
+                    label={t.slug === selectedSlug ? 'Đang học' : 'Mở bài'}
+                    size="sm"
+                    variant={t.slug === selectedSlug ? 'primary' : 'secondary'}
+                    onClick={() => handleSelectTopic(t.slug)}
+                  />
+                </VStack>
               </Card>
+            ))}
+          </VStack>
 
-              <Card padding={5}>
-                <div className="el-stack-md">
-                  <Text type="large" weight="semibold" as="h3">
-                    Bài tập củng cố ({detail.exercises.length})
-                  </Text>
+          <VStack gap={4}>
+            {detail && (
+              <>
+                <Card padding={5}>
+                  <VStack gap={4}>
+                    <HStack justify="between" align="center" wrap="wrap">
+                      <Text type="display-3" weight="bold" as="h2">
+                        {detail.topic.title}
+                      </Text>
+                      <Badge variant="info" label={detail.topic.level} />
+                    </HStack>
+                    <Markdown>{detail.topic.content_md || detail.topic.summary}</Markdown>
+                  </VStack>
+                </Card>
 
-                  {detail.exercises.map((ex, idx) => {
-                    const currentAnswer = answers[ex.id] ?? '';
-                    const result = results[ex.id];
-                    return (
-                      <Card key={ex.id} padding={4} variant="muted">
-                        <div className="el-stack-sm">
-                          <Text weight="semibold">
-                            Câu {idx + 1}: {ex.prompt}
-                          </Text>
+                <Card padding={5}>
+                  <VStack gap={4}>
+                    <HStack justify="between" align="center" wrap="wrap">
+                      <Text type="large" weight="semibold" as="h3">
+                        Bài tập củng cố ({detail.exercises.length})
+                      </Text>
+                      {answeredCount > 0 && (
+                        <Badge
+                          variant={correctCount === detail.exercises.length ? 'success' : 'info'}
+                          label={`Đúng ${correctCount}/${answeredCount} câu đã làm`}
+                        />
+                      )}
+                    </HStack>
 
-                          {ex.question_type === 'multiple_choice' && Array.isArray(ex.options) && ex.options.length > 0 ? (
-                            <div className="el-stack-sm">
-                              {ex.options.map((opt) => (
-                                <button
-                                  key={opt}
-                                  type="button"
-                                  className={`el-quiz-option${currentAnswer === opt ? ' is-selected' : ''}`}
-                                  onClick={() => setAnswers((prev) => ({ ...prev, [ex.id]: opt }))}
-                                >
-                                  {opt}
-                                </button>
-                              ))}
-                            </div>
-                          ) : (
-                            <TextInput
-                              label="Nhập đáp án"
-                              value={currentAnswer}
-                              onChange={(val) => setAnswers((prev) => ({ ...prev, [ex.id]: val }))}
-                              placeholder="Điền từ còn thiếu..."
-                              width="100%"
-                            />
-                          )}
+                    {detail.exercises.map((ex, idx) => {
+                      const currentAnswer = answers[ex.id] ?? '';
+                      const result = results[ex.id];
+                      return (
+                        <Card key={ex.id} padding={4} variant="muted">
+                          <VStack gap={3}>
+                            <Text weight="semibold">
+                              Câu {idx + 1}: {ex.prompt}
+                            </Text>
 
-                          <div className="el-row-wrap">
-                            <Button
-                              label="Kiểm tra đáp án"
-                              variant="primary"
-                              size="sm"
-                              isDisabled={!currentAnswer.trim()}
-                              isLoading={submittingId === ex.id}
-                              onClick={() => handleSubmit(ex.id)}
-                            />
-                          </div>
+                            {ex.question_type === 'multiple_choice' &&
+                            Array.isArray(ex.options) &&
+                            ex.options.length > 0 ? (
+                              <VStack gap={2}>
+                                {ex.options.map((opt, optIdx) => (
+                                  <button
+                                    key={opt}
+                                    type="button"
+                                    className={`el-quiz-option${currentAnswer === opt ? ' is-selected' : ''}`}
+                                    onClick={() => setAnswers((prev) => ({ ...prev, [ex.id]: opt }))}
+                                  >
+                                    <span className="el-quiz-key">{OPTION_LETTERS[optIdx] ?? optIdx + 1}</span>
+                                    <span>{opt}</span>
+                                  </button>
+                                ))}
+                              </VStack>
+                            ) : (
+                              <TextInput
+                                label="Nhập đáp án"
+                                value={currentAnswer}
+                                onChange={(val) => setAnswers((prev) => ({ ...prev, [ex.id]: val }))}
+                                onEnter={() => void handleSubmit(ex.id)}
+                                placeholder="Điền từ còn thiếu và bấm Enter..."
+                                width="100%"
+                              />
+                            )}
 
-                          {result && (
-                            <Banner
-                              status={result.is_correct ? 'success' : 'warning'}
-                              title={
-                                result.is_correct
-                                  ? 'Chính xác!'
-                                  : `Chưa đúng — Đáp án: ${result.correct_answer}`
-                              }
-                              description={result.explanation}
-                            />
-                          )}
-                        </div>
-                      </Card>
-                    );
-                  })}
-                </div>
-              </Card>
-            </>
-          )}
+                            <HStack gap={2}>
+                              <Button
+                                label="Kiểm tra đáp án"
+                                variant="primary"
+                                size="sm"
+                                isDisabled={!currentAnswer.trim()}
+                                isLoading={submittingId === ex.id}
+                                onClick={() => handleSubmit(ex.id)}
+                              />
+                            </HStack>
+
+                            {result && (
+                              <Banner
+                                status={result.is_correct ? 'success' : 'warning'}
+                                title={
+                                  result.is_correct
+                                    ? 'Chính xác!'
+                                    : `Chưa đúng — Đáp án: ${result.correct_answer}`
+                                }
+                                description={result.explanation}
+                              />
+                            )}
+                          </VStack>
+                        </Card>
+                      );
+                    })}
+                  </VStack>
+                </Card>
+              </>
+            )}
+          </VStack>
         </div>
-      </div>
-    </div>
+      )}
+    </VStack>
   );
 }

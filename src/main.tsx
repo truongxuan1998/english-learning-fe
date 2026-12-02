@@ -6,15 +6,17 @@ import { Theme } from '@astryxdesign/core/theme';
 import { neutralTheme } from '@astryxdesign/theme-neutral/built';
 import App from './App';
 import { AuthProvider } from './contexts/AuthContext';
+import { ThemeModeProvider, useThemeMode } from './contexts/ThemeContext';
 import './styles/app.css';
 
 function RouterLinkAdapter({ href, to, ...rest }: ComponentProps<typeof RouterLink> & { href?: string }) {
   return <RouterLink to={to ?? href ?? '/'} {...rest} />;
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Theme theme={neutralTheme}>
+function ThemedRoot() {
+  const { mode } = useThemeMode();
+  return (
+    <Theme theme={neutralTheme} mode={mode}>
       <BrowserRouter>
         <LinkProvider component={RouterLinkAdapter}>
           <AuthProvider>
@@ -23,5 +25,13 @@ createRoot(document.getElementById('root')!).render(
         </LinkProvider>
       </BrowserRouter>
     </Theme>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ThemeModeProvider>
+      <ThemedRoot />
+    </ThemeModeProvider>
   </StrictMode>,
 );
