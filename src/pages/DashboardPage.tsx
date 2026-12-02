@@ -3,26 +3,17 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { Grid } from '@astryxdesign/core/Grid';
 import { HStack } from '@astryxdesign/core/HStack';
+import { List, ListItem } from '@astryxdesign/core/List';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { Spinner } from '@astryxdesign/core/Spinner';
-import { Table, type TableColumn } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useNavigate } from 'react-router-dom';
 import { ApiError, progressApi } from '../services/api';
-import type { ProgressOverview, StudyLogDay } from '../types/api';
+import type { ProgressOverview } from '../types/api';
 import { formatStudyDate } from '../utils/format';
-
-type StudyLogRow = StudyLogDay & { day_label: string } & Record<string, unknown>;
-
-const STUDY_LOG_COLUMNS: TableColumn<StudyLogRow>[] = [
-  { key: 'day_label', header: 'Ngày' },
-  { key: 'minutes_spent', header: 'Phút học', align: 'end' },
-  { key: 'exercises_done', header: 'Bài tập ngữ pháp', align: 'end' },
-  { key: 'vocab_reviewed', header: 'Từ vựng ôn', align: 'end' },
-  { key: 'speaking_turns', header: 'Lượt giao tiếp AI', align: 'end' },
-];
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -64,7 +55,7 @@ export function DashboardPage() {
   const dailyGoal = Math.max(1, data.profile.daily_goal_minutes);
   const todayPercent = Math.min(100, Math.round((data.today.minutes_spent * 100) / dailyGoal));
   const goalReached = data.today.minutes_spent >= dailyGoal;
-  const rows: StudyLogRow[] = data.recent_days.map((d) => ({ ...d, day_label: formatStudyDate(d.study_date) }));
+  const rows = [...data.recent_days].sort((a, b) => b.study_date.localeCompare(a.study_date));
 
   return (
     <VStack gap={6}>
@@ -83,11 +74,11 @@ export function DashboardPage() {
         </HStack>
       </HStack>
 
-      <div className="el-grid-stats">
+      <Grid columns={{ minWidth: 160, max: 4, repeat: 'fit' }} gap={4}>
         <Card padding={4}>
           <VStack gap={2}>
             <Text type="supporting">Chuỗi ngày học (Streak)</Text>
-            <Text type="display-2" weight="bold" hasTabularNumbers>
+            <Text type="display-3" weight="bold" hasTabularNumbers>
               {data.current_streak_days} ngày
             </Text>
             <Badge
@@ -100,11 +91,11 @@ export function DashboardPage() {
         <Card padding={4}>
           <VStack gap={2}>
             <HStack justify="between" align="center">
-              <Text type="supporting">Hôm nay</Text>
+              <Text type="supporting">Phút học hôm nay</Text>
               {goalReached && <Badge variant="success" label="Đạt mục tiêu" />}
             </HStack>
-            <Text type="display-2" weight="bold" hasTabularNumbers>
-              {data.today.minutes_spent} / {dailyGoal} phút
+            <Text type="display-3" weight="bold" hasTabularNumbers>
+              {data.today.minutes_spent} / {dailyGoal}
             </Text>
             <ProgressBar
               label="Mục tiêu hôm nay"
@@ -122,7 +113,7 @@ export function DashboardPage() {
         <Card padding={4}>
           <VStack gap={2}>
             <Text type="supporting">Lộ trình tổng thể</Text>
-            <Text type="display-2" weight="bold" hasTabularNumbers>
+            <Text type="display-3" weight="bold" hasTabularNumbers>
               {data.roadmap.progress_percent}%
             </Text>
             <ProgressBar
@@ -140,32 +131,65 @@ export function DashboardPage() {
 
         <Card padding={4}>
           <VStack gap={2}>
-            <Text type="supporting">Ngữ pháp & Từ vựng SRS</Text>
-            <Text type="display-2" weight="bold" hasTabularNumbers>
-              {data.grammar.accuracy_percent}% đúng
+            <Text type="supporting">Độ chính xác ngữ pháp</Text>
+            <Text type="display-3" weight="bold" hasTabularNumbers>
+              {data.grammar.accuracy_percent}%
             </Text>
-            <Text type="supporting">
-              {data.vocab.due_today} từ cần ôn hôm nay • {data.vocab.mastered_words}/{data.vocab.total_words} từ đã thuộc
-            </Text>
+            <HStack justify="between" align="center" wrap="wrap" gap={2}>
+              <Text type="supporting">{data.vocab.due_today} từ cần ôn hôm nay</Text>
+              {data.vocab.due_today > 0 && (
+                <Button label="Ôn ngay" size="sm" variant="secondary" onClick={() => navigate('/vocab')} />
+              )}
+            </HStack>
           </VStack>
         </Card>
-      </div>
+      </Grid>
 
       <Card padding={5}>
-        <VStack gap={4}>
-          <HStack justify="between" align="center" wrap="wrap" gap={2}>
-            <Text type="large" weight="semibold" as="h2">
-              Nhật ký học tập 14 ngày gần nhất
-            </Text>
-            <Button label="Ôn từ vựng ngay" size="sm" onClick={() => navigate('/vocab')} />
-          </HStack>
+        <VStack gap={3}>
+          <Text type="large" weight="semibold" as="h2">
+            Nhật ký học tập gần đây
+          </Text>
 
           {rows.length === 0 ? (
             <Text type="supporting">
               Chưa có hoạt động nào được ghi nhận. Hãy bắt đầu từ một bài Ngữ pháp hoặc Từ vựng SRS!
             </Text>
           ) : (
-            <Table data={rows} columns={STUDY_LOG_COLUMNS} idKey="study_date" density="balanced" />
+            <List hasDividers>
+              {rows.map((day) => {
+                const reached = day.minutes_spent >= dailyGoal;
+                return (
+                  <ListItem
+                    key={day.study_date}
+                    label={
+                      <HStack justify="between" align="center" gap={2}>
+                        <Text weight="medium" color={day.minutes_spent === 0 ? 'secondary' : undefined}>
+                          {formatStudyDate(day.study_date)}
+                        </Text>
+                        <Text hasTabularNumbers color={day.minutes_spent === 0 ? 'secondary' : undefined}>
+                          {day.minutes_spent} phút
+                        </Text>
+                      </HStack>
+                    }
+                    description={
+                      <VStack gap={1}>
+                        <ProgressBar
+                          label={`Phút học ngày ${formatStudyDate(day.study_date)}`}
+                          isLabelHidden
+                          value={Math.min(100, Math.round((day.minutes_spent * 100) / dailyGoal))}
+                          max={100}
+                          variant={reached ? 'success' : 'accent'}
+                        />
+                        <Text type="supporting">
+                          {day.exercises_done} bài tập • {day.vocab_reviewed} từ • {day.speaking_turns} lượt nói
+                        </Text>
+                      </VStack>
+                    }
+                  />
+                );
+              })}
+            </List>
           )}
         </VStack>
       </Card>

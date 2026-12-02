@@ -9,12 +9,6 @@ body,
   color: var(--color-text-primary);
 }
 
-.el-grid-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-}
-
 .el-grid-two {
   display: grid;
   grid-template-columns: minmax(260px, 330px) minmax(0, 1fr);
