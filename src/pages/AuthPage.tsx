@@ -1,10 +1,12 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { HStack } from '@astryxdesign/core/HStack';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Selector } from '@astryxdesign/core/Selector';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { VStack } from '@astryxdesign/core/VStack';
@@ -198,92 +200,95 @@ export function AuthPage() {
   ];
 
   return (
-    <div className="el-auth-shell">
-      <aside className="el-auth-showcase" aria-label="Giới thiệu English Path">
-        <div className="el-auth-header">
+    <HStack className="el-auth-shell" align="stretch">
+      <VStack as="aside" className="el-auth-showcase" justify="between" aria-label="Giới thiệu English Path">
+        <HStack justify="between" align="center" gap={3}>
           <HStack gap={2} align="center">
             <Text type="large" weight="bold">
               English Path
             </Text>
-            <span className="el-pill el-pill-blue">A1 → C1</span>
+            <Badge variant="blue" label="A1 → C1" />
           </HStack>
-          <span className="el-pill">Học cùng AI Tutor</span>
-        </div>
+          <Badge variant="neutral" label="Học cùng AI Tutor" />
+        </HStack>
 
-        <div className="el-auth-preview-stack">
-          <VStack gap={4}>
+        <VStack className="el-auth-preview-stack" gap={4}>
+          <VStack gap={2}>
+            <Text type="display-2" weight="bold" as="h2">
+              Học chắc ngữ pháp, nói tự nhiên mỗi ngày.
+            </Text>
+            <Text color="secondary">
+              Lộ trình liền mạch từ cấu trúc câu, thẻ từ vựng SRS đến thực hành hội thoại cùng AI Tutor.
+            </Text>
+          </VStack>
+
+          <Card padding={4} elevation="low">
+            <VStack gap={3}>
+              <HStack justify="between" align="center">
+                <Text type="label" weight="semibold">
+                  Chặng 1 • Nền tảng giao tiếp A2
+                </Text>
+                <Badge variant="success" label="Streak 7 ngày" />
+              </HStack>
+              <ProgressBar label="Tiến độ minh họa" isLabelHidden value={67} max={100} variant="success" />
+              <HStack gap={2} wrap="wrap">
+                <Badge variant="neutral" label="Present Simple ✓" />
+                <Badge variant="neutral" label="SRS 18 từ ✓" />
+                <Badge variant="blue" label="Đang học: Coffee Shop AI" />
+              </HStack>
+            </VStack>
+          </Card>
+
+          <Card padding={4} elevation="low">
             <VStack gap={2}>
-              <Text type="display-2" weight="bold" as="h2">
-                Học chắc ngữ pháp, nói tự nhiên mỗi ngày.
-              </Text>
-              <Text color="secondary">
-                Lộ trình liền mạch từ cấu trúc câu, thẻ từ vựng SRS đến thực hành hội thoại cùng AI Tutor.
+              <HStack justify="between" align="center">
+                <Text type="label" weight="semibold">
+                  AI Tutor sửa câu tức thì
+                </Text>
+                <Badge variant="purple" label="Roleplay" />
+              </HStack>
+              <Text type="supporting">Bạn: &ldquo;I am agree with your idea.&rdquo;</Text>
+              <Text weight="medium">
+                Gợi ý sửa: &ldquo;I agree with your idea.&rdquo; — &lsquo;agree&rsquo; là động từ thường, không đi kèm &lsquo;am&rsquo;.
               </Text>
             </VStack>
-
-            <div className="el-auth-preview-card">
-              <VStack gap={3}>
-                <HStack justify="between" align="center">
-                  <Text type="label" weight="semibold">
-                    Chặng 1 • Nền tảng giao tiếp A2
-                  </Text>
-                  <span className="el-pill el-pill-green">Streak 7 ngày</span>
-                </HStack>
-                <ProgressBar label="Tiến độ minh họa" isLabelHidden value={67} max={100} variant="success" />
-                <HStack gap={2} wrap="wrap">
-                  <span className="el-pill">Present Simple ✓</span>
-                  <span className="el-pill">SRS 18 từ ✓</span>
-                  <span className="el-pill el-pill-blue">Đang học: Coffee Shop AI</span>
-                </HStack>
-              </VStack>
-            </div>
-
-            <div className="el-auth-preview-card">
-              <VStack gap={2}>
-                <HStack justify="between" align="center">
-                  <Text type="label" weight="semibold">
-                    AI Tutor sửa câu tức thì
-                  </Text>
-                  <span className="el-pill el-pill-indigo">Roleplay</span>
-                </HStack>
-                <Text type="supporting">Bạn: &ldquo;I am agree with your idea.&rdquo;</Text>
-                <Text weight="medium">
-                  Gợi ý sửa: &ldquo;I agree with your idea.&rdquo; — &lsquo;agree&rsquo; là động từ thường, không đi kèm &lsquo;am&rsquo;.
-                </Text>
-              </VStack>
-            </div>
-          </VStack>
-        </div>
+          </Card>
+        </VStack>
 
         <Text type="supporting">Ôn luyện cá nhân • Lưu tiến độ theo múi giờ Việt Nam</Text>
-      </aside>
+      </VStack>
 
-      <section className="el-auth-form-pane">
-        <div className="el-auth-header-right">
-          <div className="el-auth-mobile-brand">
-            <Text type="large" weight="bold">
-              English Path
-            </Text>
-          </div>
-          <div className="el-theme-switch" role="group" aria-label="Chọn giao diện sáng tối">
-            {themeOptions.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                title={opt.title}
-                aria-label={opt.title}
-                aria-pressed={themeMode === opt.value}
-                className={`el-theme-btn${themeMode === opt.value ? ' is-active' : ''}`}
-                onClick={() => setThemeMode(opt.value)}
-              >
-                {opt.icon}
-              </button>
-            ))}
-          </div>
-        </div>
+      <VStack as="section" className="el-auth-form-pane" justify="between" gap={4}>
+        <VStack gap={1}>
+          <HStack className="el-auth-header-right" justify="end" align="center" gap={3}>
+            <VStack className="el-auth-mobile-brand" gap={0}>
+              <Text type="large" weight="bold">
+                English Path
+              </Text>
+            </VStack>
+            <HStack className="el-theme-switch" role="group" aria-label="Chọn giao diện sáng tối">
+              {themeOptions.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  title={opt.title}
+                  aria-label={opt.title}
+                  aria-pressed={themeMode === opt.value}
+                  className={`el-theme-btn${themeMode === opt.value ? ' is-active' : ''}`}
+                  onClick={() => setThemeMode(opt.value)}
+                >
+                  {opt.icon}
+                </button>
+              ))}
+            </HStack>
+          </HStack>
+          <VStack className="el-auth-mobile-only">
+            <Text type="supporting">Ngữ pháp → Từ vựng → Giao tiếp cùng AI Tutor</Text>
+          </VStack>
+        </VStack>
 
-        <div className="el-auth-form-center">
-          <div className="el-auth-card">
+        <VStack className="el-auth-form-center" align="center" justify="center">
+          <VStack className="el-auth-card" gap={3}>
             <Card padding={6} elevation="low">
               <form onSubmit={handleSubmit}>
                 <VStack gap={4}>
@@ -291,7 +296,7 @@ export function AuthPage() {
                     <Text type="display-3" weight="bold" as="h1">
                       {titles[mode]}
                     </Text>
-                    <Text type="supporting">{subtitles[mode]}</Text>
+                    <Text color="secondary">{subtitles[mode]}</Text>
                   </VStack>
 
                   {(mode === 'login' || mode === 'register') && (
@@ -318,37 +323,24 @@ export function AuthPage() {
                   )}
 
                   {(mode === 'login' || mode === 'register' || mode === 'forgot') && (
-                    <VStack gap={1}>
-                      <div className="el-label-row">
-                        <Text type="label" weight="medium">
-                          Email
-                          <span className="el-required-mark" aria-hidden="true">
-                            *
-                          </span>
-                        </Text>
-                      </div>
-                      <TextInput
-                        type="email"
-                        label="Email"
-                        isLabelHidden
-                        value={email}
-                        onChange={setEmail}
-                        placeholder="you@example.com"
-                        autoComplete="email"
-                        hasAutoFocus
-                        width="100%"
-                      />
-                    </VStack>
+                    <TextInput
+                      type="email"
+                      label="Email"
+                      isRequired
+                      value={email}
+                      onChange={setEmail}
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      hasAutoFocus
+                      width="100%"
+                    />
                   )}
 
                   {(mode === 'login' || mode === 'register') && (
                     <VStack gap={1}>
-                      <div className="el-label-row">
+                      <HStack justify="between" align="center">
                         <Text type="label" weight="medium">
                           Mật khẩu
-                          <span className="el-required-mark" aria-hidden="true">
-                            *
-                          </span>
                         </Text>
                         {mode === 'login' && (
                           <button
@@ -359,12 +351,13 @@ export function AuthPage() {
                             Quên mật khẩu?
                           </button>
                         )}
-                      </div>
-                      <div className="el-password-wrap">
+                      </HStack>
+                      <VStack className="el-password-wrap">
                         <TextInput
                           type={showPassword ? 'text' : 'password'}
                           label="Mật khẩu"
                           isLabelHidden
+                          isRequired
                           value={password}
                           onChange={setPassword}
                           placeholder="Tối thiểu 8 ký tự"
@@ -385,7 +378,7 @@ export function AuthPage() {
                         >
                           <EyeIcon open={showPassword} />
                         </button>
-                      </div>
+                      </VStack>
                     </VStack>
                   )}
 
@@ -399,69 +392,44 @@ export function AuthPage() {
                         width="100%"
                       />
                       <HStack gap={3} wrap="wrap">
-                        <VStack gap={1} style={{ flex: 1, minWidth: 140 }}>
-                          <Text type="label" as="label" weight="medium">
-                            Trình độ hiện tại
-                          </Text>
-                          <select
-                            className="el-select"
-                            value={level}
-                            onChange={(e) => setLevel(e.target.value as CEFRLevel)}
-                          >
-                            {CEFR_LEVELS.map((lv) => (
-                              <option key={lv} value={lv}>
-                                {lv}
-                              </option>
-                            ))}
-                          </select>
-                        </VStack>
-                        <div style={{ flex: 1, minWidth: 140 }}>
-                          <TextInput
-                            label="Mục tiêu phút/ngày"
-                            value={dailyGoal}
-                            onChange={setDailyGoal}
-                            placeholder="15"
-                            width="100%"
-                          />
-                        </div>
+                        <Selector
+                          label="Trình độ hiện tại"
+                          options={CEFR_LEVELS.map((lv) => ({ value: lv, label: lv }))}
+                          value={level}
+                          onChange={(val) => setLevel((val ?? 'A2') as CEFRLevel)}
+                          width="100%"
+                        />
+                        <TextInput
+                          label="Mục tiêu phút/ngày"
+                          value={dailyGoal}
+                          onChange={setDailyGoal}
+                          placeholder="15"
+                          width="100%"
+                        />
                       </HStack>
                     </>
                   )}
 
                   {mode === 'reset' && (
                     <>
+                      <TextInput
+                        label="Mã xác nhận"
+                        isRequired
+                        value={resetToken}
+                        onChange={setResetToken}
+                        placeholder="Dán mã xác nhận từ email"
+                        width="100%"
+                      />
                       <VStack gap={1}>
-                        <div className="el-label-row">
-                          <Text type="label" weight="medium">
-                            Mã xác nhận
-                            <span className="el-required-mark" aria-hidden="true">
-                              *
-                            </span>
-                          </Text>
-                        </div>
-                        <TextInput
-                          label="Mã xác nhận"
-                          isLabelHidden
-                          value={resetToken}
-                          onChange={setResetToken}
-                          placeholder="Dán mã xác nhận từ email"
-                          width="100%"
-                        />
-                      </VStack>
-                      <VStack gap={1}>
-                        <div className="el-label-row">
-                          <Text type="label" weight="medium">
-                            Mật khẩu mới
-                            <span className="el-required-mark" aria-hidden="true">
-                              *
-                            </span>
-                          </Text>
-                        </div>
-                        <div className="el-password-wrap">
+                        <Text type="label" weight="medium">
+                          Mật khẩu mới
+                        </Text>
+                        <VStack className="el-password-wrap">
                           <TextInput
                             type={showPassword ? 'text' : 'password'}
                             label="Mật khẩu mới"
                             isLabelHidden
+                            isRequired
                             value={newPassword}
                             onChange={setNewPassword}
                             placeholder="Tối thiểu 8 ký tự"
@@ -477,7 +445,7 @@ export function AuthPage() {
                           >
                             <EyeIcon open={showPassword} />
                           </button>
-                        </div>
+                        </VStack>
                       </VStack>
                     </>
                   )}
@@ -499,38 +467,29 @@ export function AuthPage() {
                     }
                   />
 
-                  <HStack justify="center" align="center" wrap="wrap" gap={2}>
-                    {mode === 'login' ? (
+                  {(mode === 'forgot' || mode === 'reset') && (
+                    <HStack justify="center" align="center" wrap="wrap" gap={2}>
                       <Button
-                        label="Chưa có tài khoản? Đăng ký ngay"
+                        label="Quay lại đăng nhập"
                         variant="ghost"
                         size="sm"
-                        onClick={() => switchMode('register')}
+                        onClick={() => switchMode('login')}
                       />
-                    ) : (
-                      <>
-                        <Button
-                          label="Đã có tài khoản? Đăng nhập"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => switchMode('login')}
-                        />
-                        {mode === 'forgot' && (
-                          <Button label="Đã có mã xác nhận?" variant="ghost" size="sm" onClick={() => switchMode('reset')} />
-                        )}
-                      </>
-                    )}
-                  </HStack>
+                      {mode === 'forgot' && (
+                        <Button label="Đã có mã xác nhận?" variant="ghost" size="sm" onClick={() => switchMode('reset')} />
+                      )}
+                    </HStack>
+                  )}
                 </VStack>
               </form>
             </Card>
-          </div>
-        </div>
 
-        <HStack justify="center">
-          <Text type="supporting">Bảo mật tài khoản • Đồng bộ tiến độ đa thiết bị</Text>
-        </HStack>
-      </section>
-    </div>
+            <HStack className="el-auth-mobile-only" justify="center">
+              <Text type="supporting">Bảo mật tài khoản • Đồng bộ tiến độ đa thiết bị</Text>
+            </HStack>
+          </VStack>
+        </VStack>
+      </VStack>
+    </HStack>
   );
 }
