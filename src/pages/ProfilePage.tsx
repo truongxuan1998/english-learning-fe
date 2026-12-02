@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
@@ -104,12 +103,6 @@ export function ProfilePage() {
           </Text>
           <Text type="supporting">Email tài khoản: {user?.email}</Text>
         </div>
-        {platform && (
-          <Badge
-            variant={platform.is_tauri ? 'success' : 'neutral'}
-            label={platform.is_tauri ? `Tauri Rust (${platform.os}/${platform.arch})` : 'Web Browser Mode'}
-          />
-        )}
       </div>
 
       {error && <Banner status="error" title={error} />}
@@ -154,8 +147,8 @@ export function ProfilePage() {
               </Text>
               <Text type="supporting">
                 {platform?.is_tauri
-                  ? 'Lưu trực tiếp vào ổ đĩa bằng Rust (hoạt động cả khi mất mạng).'
-                  : 'Đang chạy trên trình duyệt (lưu localStorage; khi đóng gói Tauri sẽ lưu file native qua Rust).'}
+                  ? 'Lưu trên máy này, dùng được cả khi mất mạng.'
+                  : 'Lưu trên trình duyệt này, không đồng bộ sang thiết bị khác.'}
               </Text>
             </div>
 

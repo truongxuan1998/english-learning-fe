@@ -194,7 +194,6 @@ export function ConversationPage() {
               <Text type="large" weight="semibold" as="h2">
                 {session?.title || 'Phiên luyện tập'}
               </Text>
-              <Badge variant="neutral" label="SSE Stream" />
             </HStack>
 
             <div className="el-chat-box" ref={chatBoxRef}>

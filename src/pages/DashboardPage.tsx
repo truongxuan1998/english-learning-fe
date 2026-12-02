@@ -12,11 +12,12 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { useNavigate } from 'react-router-dom';
 import { ApiError, progressApi } from '../services/api';
 import type { ProgressOverview, StudyLogDay } from '../types/api';
+import { formatStudyDate } from '../utils/format';
 
-type StudyLogRow = StudyLogDay & Record<string, unknown>;
+type StudyLogRow = StudyLogDay & { day_label: string } & Record<string, unknown>;
 
 const STUDY_LOG_COLUMNS: TableColumn<StudyLogRow>[] = [
-  { key: 'study_date', header: 'Ngày' },
+  { key: 'day_label', header: 'Ngày' },
   { key: 'minutes_spent', header: 'Phút học', align: 'end' },
   { key: 'exercises_done', header: 'Bài tập ngữ pháp', align: 'end' },
   { key: 'vocab_reviewed', header: 'Từ vựng ôn', align: 'end' },
@@ -63,7 +64,7 @@ export function DashboardPage() {
   const dailyGoal = Math.max(1, data.profile.daily_goal_minutes);
   const todayPercent = Math.min(100, Math.round((data.today.minutes_spent * 100) / dailyGoal));
   const goalReached = data.today.minutes_spent >= dailyGoal;
-  const rows: StudyLogRow[] = data.recent_days.map((d) => ({ ...d }));
+  const rows: StudyLogRow[] = data.recent_days.map((d) => ({ ...d, day_label: formatStudyDate(d.study_date) }));
 
   return (
     <VStack gap={6}>
@@ -99,7 +100,7 @@ export function DashboardPage() {
         <Card padding={4}>
           <VStack gap={2}>
             <HStack justify="between" align="center">
-              <Text type="supporting">Hôm nay ({data.today.study_date})</Text>
+              <Text type="supporting">Hôm nay</Text>
               {goalReached && <Badge variant="success" label="Đạt mục tiêu" />}
             </HStack>
             <Text type="display-2" weight="bold" hasTabularNumbers>
