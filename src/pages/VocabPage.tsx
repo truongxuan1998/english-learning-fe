@@ -1,16 +1,24 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { Collapsible } from '@astryxdesign/core/Collapsible';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Grid } from '@astryxdesign/core/Grid';
 import { HStack } from '@astryxdesign/core/HStack';
+import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { VStack } from '@astryxdesign/core/VStack';
 import { ApiError, vocabApi } from '../services/api';
 import type { CEFRLevel, VocabCard } from '../types/api';
+
+const LEVELS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 const RATINGS = [
   { quality: 1, keyHint: '1', label: 'Quên', variant: 'destructive' as const },
@@ -20,6 +28,8 @@ const RATINGS = [
 ];
 
 export function VocabPage() {
+  const navigate = useNavigate();
+  const isNarrow = useMediaQuery('(max-width: 900px)');
   const [cards, setCards] = useState<VocabCard[]>([]);
   const [sessionTotal, setSessionTotal] = useState(0);
   const [reviewedCount, setReviewedCount] = useState(0);
@@ -155,6 +165,30 @@ export function VocabPage() {
     );
   }
 
+
+  const addForm = (
+    <form onSubmit={handleCreate}>
+      <VStack gap={3}>
+        <TextInput label="Từ tiếng Anh" value={word} onChange={setWord} isRequired width="100%" />
+        <Grid columns={{ minWidth: 110 }} gap={2}>
+          <TextInput label="Phiên âm IPA" value={ipa} onChange={setIpa} placeholder="/fəˈnet.ɪk/" width="100%" />
+          <TextInput label="Loại từ" value={pos} onChange={setPos} placeholder="noun / verb" width="100%" />
+        </Grid>
+        <TextInput label="Nghĩa tiếng Việt" value={meaningVi} onChange={setMeaningVi} isRequired width="100%" />
+        <TextInput label="Ví dụ tiếng Anh" value={exampleEn} onChange={setExampleEn} width="100%" />
+        <TextInput label="Dịch ví dụ" value={exampleVi} onChange={setExampleVi} width="100%" />
+        <Selector
+          label="Cấp độ CEFR"
+          options={LEVELS.map((lv) => ({ value: lv, label: lv }))}
+          value={level}
+          onChange={(val) => setLevel((val ?? 'B1') as CEFRLevel)}
+          width="100%"
+        />
+        <Button type="submit" label="Lưu thẻ mới" variant="primary" isLoading={creating} width="100%" />
+      </VStack>
+    </form>
+  );
+
   const sessionPercent = sessionTotal > 0 ? Math.min(100, Math.round((reviewedCount * 100) / sessionTotal)) : 100;
 
   return (
@@ -174,19 +208,15 @@ export function VocabPage() {
       {error && <Banner status="error" title={error} />}
       {info && <Banner status="success" title={info} />}
 
-      <div className="el-grid-main-aside">
-        <div>
+      <VStack className="el-grid-main-aside" gap={5}>
+        <VStack gap={0}>
           {!currentCard ? (
             <Card padding={6}>
-              <VStack gap={3}>
-                <Badge variant="success" label="Hoàn thành phiên ôn" />
-                <Text type="large" weight="semibold">
-                  Bạn đã ôn hết thẻ đến hạn hôm nay!
-                </Text>
-                <Text type="supporting">
-                  Bạn có thể thêm từ vựng mới ở khung bên cạnh hoặc chuyển sang luyện giao tiếp AI.
-                </Text>
-              </VStack>
+              <EmptyState
+                title="Hôm nay bạn đã ôn hết thẻ 🎉"
+                description="Thêm từ vựng mới để ôn dần, hoặc chuyển sang luyện giao tiếp cùng AI."
+                actions={<Button label="Luyện giao tiếp AI" variant="secondary" onClick={() => navigate('/speak')} />}
+              />
             </Card>
           ) : (
             <Card padding={5}>
@@ -205,7 +235,7 @@ export function VocabPage() {
                   <ProgressBar label="Tiến độ phiên ôn" isLabelHidden value={sessionPercent} max={100} variant="accent" />
                 </VStack>
 
-                <div
+                <VStack
                   className="el-flashcard"
                   role="button"
                   tabIndex={0}
@@ -233,7 +263,7 @@ export function VocabPage() {
                       {currentCard.example_vi && <Text type="supporting">{currentCard.example_vi}</Text>}
                     </VStack>
                   )}
-                </div>
+                </VStack>
 
                 <HStack justify="between" align="center" wrap="wrap" gap={2}>
                   <Button
@@ -247,7 +277,7 @@ export function VocabPage() {
                       <Button
                         key={r.quality}
                         label={`[${r.keyHint}] ${r.label}`}
-                        variant={r.variant}
+                        variant={flipped ? r.variant : 'secondary'}
                         size="sm"
                         isDisabled={!flipped}
                         isLoading={reviewing}
@@ -259,45 +289,25 @@ export function VocabPage() {
               </VStack>
             </Card>
           )}
-        </div>
+        </VStack>
 
-        <Card padding={5}>
-          <VStack gap={3}>
-            <Text type="large" weight="semibold" as="h2">
-              Thêm từ vựng cá nhân
-            </Text>
-            <form onSubmit={handleCreate}>
-              <VStack gap={3}>
-                <TextInput label="Từ tiếng Anh" value={word} onChange={setWord} isRequired width="100%" />
-                <HStack gap={2} wrap="wrap">
-                  <div style={{ flex: 1, minWidth: 110 }}>
-                    <TextInput label="Phiên âm IPA" value={ipa} onChange={setIpa} placeholder="/fəˈnet.ɪk/" width="100%" />
-                  </div>
-                  <div style={{ flex: 1, minWidth: 110 }}>
-                    <TextInput label="Loại từ" value={pos} onChange={setPos} placeholder="noun / verb" width="100%" />
-                  </div>
-                </HStack>
-                <TextInput label="Nghĩa tiếng Việt" value={meaningVi} onChange={setMeaningVi} isRequired width="100%" />
-                <TextInput label="Ví dụ tiếng Anh" value={exampleEn} onChange={setExampleEn} width="100%" />
-                <TextInput label="Dịch ví dụ" value={exampleVi} onChange={setExampleVi} width="100%" />
-                <VStack gap={1}>
-                  <Text type="label" as="label" weight="medium">
-                    Cấp độ CEFR
-                  </Text>
-                  <select className="el-select" value={level} onChange={(e) => setLevel(e.target.value as CEFRLevel)}>
-                    {(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as CEFRLevel[]).map((lv) => (
-                      <option key={lv} value={lv}>
-                        {lv}
-                      </option>
-                    ))}
-                  </select>
-                </VStack>
-                <Button type="submit" label="Lưu thẻ mới" variant="primary" isLoading={creating} width="100%" />
-              </VStack>
-            </form>
-          </VStack>
-        </Card>
-      </div>
+        {isNarrow ? (
+          <Card padding={4}>
+            <Collapsible defaultIsOpen={false} trigger={<Text type="large" weight="semibold">Thêm từ mới</Text>}>
+              {addForm}
+            </Collapsible>
+          </Card>
+        ) : (
+          <Card padding={5}>
+            <VStack gap={3}>
+              <Text type="large" weight="semibold" as="h2">
+                Thêm từ vựng cá nhân
+              </Text>
+              {addForm}
+            </VStack>
+          </Card>
+        )}
+      </VStack>
     </VStack>
   );
 }

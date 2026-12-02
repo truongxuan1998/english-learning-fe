@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type SVGProps } from 'react';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { ChatComposer, ChatMessage, ChatMessageBubble, ChatMessageList } from '@astryxdesign/core/Chat';
+import { Dialog } from '@astryxdesign/core/Dialog';
 import { HStack } from '@astryxdesign/core/HStack';
+import { useMediaQuery } from '@astryxdesign/core/hooks';
+import { Icon } from '@astryxdesign/core/Icon';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { List, ListItem } from '@astryxdesign/core/List';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Text } from '@astryxdesign/core/Text';
-import { TextArea } from '@astryxdesign/core/TextArea';
 import { VStack } from '@astryxdesign/core/VStack';
 import { useSearchParams } from 'react-router-dom';
 import { ApiError, conversationApi } from '../services/api';
@@ -34,6 +39,24 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+function VolumeIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M11 5 6 9H2v6h4l5 4V5z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+    </svg>
+  );
+}
+
+function MicIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+    </svg>
+  );
+}
+
 export function ConversationPage() {
   const [searchParams] = useSearchParams();
   const [scenarios, setScenarios] = useState<ConversationScenario[]>([]);
@@ -45,10 +68,13 @@ export function ConversationPage() {
   const [sending, setSending] = useState(false);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState('');
+  const [isScenarioOpen, setIsScenarioOpen] = useState(false);
+  const isNarrow = useMediaQuery('(max-width: 900px)');
   const chatBoxRef = useRef<HTMLDivElement | null>(null);
 
   const startScenario = useCallback(async (slug?: string) => {
     setError('');
+    setIsScenarioOpen(false);
     try {
       const res = await conversationApi.createSession({
         scenario_slug: slug,
@@ -122,8 +148,8 @@ export function ConversationPage() {
     rec.start();
   };
 
-  const submitTurn = async () => {
-    const text = input.trim();
+  const submitTurn = async (value?: string) => {
+    const text = (value ?? input).trim();
     if (!session || !text || sending) return;
 
     setSending(true);
@@ -160,11 +186,6 @@ export function ConversationPage() {
     }
   };
 
-  const handleSend = (e: FormEvent) => {
-    e.preventDefault();
-    void submitTurn();
-  };
-
   if (loading) {
     return (
       <HStack gap={2} align="center">
@@ -174,8 +195,23 @@ export function ConversationPage() {
     );
   }
 
+  const scenarioList = (
+    <List hasDividers>
+      {scenarios.map((sc) => (
+        <ListItem
+          key={sc.id}
+          onClick={() => startScenario(sc.slug)}
+          startContent={<Badge variant="info" label={sc.level} />}
+          label={sc.title}
+          description={sc.description}
+        />
+      ))}
+      <ListItem label="Hội thoại tự do" description="Trò chuyện không theo tình huống cố định" onClick={() => startScenario(undefined)} />
+    </List>
+  );
+
   return (
-    <VStack gap={6}>
+    <VStack className="el-chat-page" gap={4}>
       <VStack gap={1}>
         <Text type="display-3" weight="bold" as="h1">
           Luyện giao tiếp AI & Sửa ngữ pháp
@@ -187,122 +223,117 @@ export function ConversationPage() {
 
       {error && <Banner status="error" title={error} />}
 
-      <div className="el-grid-main-aside">
-        <Card padding={5}>
-          <VStack gap={4}>
-            <HStack justify="between" align="center" wrap="wrap">
-              <Text type="large" weight="semibold" as="h2">
+      <VStack className="el-grid-main-aside" gap={5}>
+        <Card padding={4}>
+          <VStack className="el-chat-panel" gap={3}>
+            <HStack justify="between" align="center" gap={2}>
+              <Text type="large" weight="semibold" as="h2" maxLines={1}>
                 {session?.title || 'Phiên luyện tập'}
               </Text>
+              {isNarrow && <Button label="Đổi tình huống" size="sm" variant="secondary" onClick={() => setIsScenarioOpen(true)} />}
             </HStack>
 
-            <div className="el-chat-box" ref={chatBoxRef}>
-              {messages.map((msg) => (
-                <div key={msg.id} className={`el-chat-turn ${msg.role === 'user' ? 'is-user' : 'is-assistant'}`}>
-                  <HStack gap={2} align="center">
-                    <Avatar name={msg.role === 'assistant' ? 'AI' : 'Ban'} size="xsm" tooltip={false} />
-                    <Text type="supporting">{msg.role === 'assistant' ? 'AI Tutor' : 'Bạn'}</Text>
-                  </HStack>
-                  <div className="el-chat-bubble">{msg.content}</div>
-                  {msg.role === 'assistant' && (
-                    <Button label="Nghe AI đọc" size="sm" variant="ghost" onClick={() => speak(msg.content)} />
-                  )}
-                  {msg.grammar_feedback && (
-                    <div className="el-feedback-box">
-                      {msg.grammar_feedback.corrected_sentence && (
-                        <div>
-                          <strong>Gợi ý sửa câu:</strong> {msg.grammar_feedback.corrected_sentence}
-                        </div>
-                      )}
-                      {msg.grammar_feedback.suggestions && msg.grammar_feedback.suggestions.length > 0 && (
-                        <ul style={{ margin: '4px 0 0 18px' }}>
-                          {msg.grammar_feedback.suggestions.map((s, i) => (
-                            <li key={i}>{s}</li>
-                          ))}
-                        </ul>
-                      )}
-                      {msg.grammar_feedback.naturalness_note && (
-                        <div style={{ marginTop: 4 }}>{msg.grammar_feedback.naturalness_note}</div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              ))}
+            <VStack className="el-chat-scroll" ref={chatBoxRef}>
+              <ChatMessageList isStreaming={sending && !!streamingReply}>
+                {messages.map((msg) => {
+                  const fb = msg.grammar_feedback;
+                  const hasFeedback = !!(fb && (fb.corrected_sentence || fb.suggestions?.length || fb.naturalness_note));
+                  return (
+                    <VStack key={msg.id} gap={2}>
+                      <ChatMessage
+                        sender={msg.role}
+                        name={msg.role === 'assistant' ? 'AI Tutor' : 'Bạn'}
+                        avatar={<Avatar name={msg.role === 'assistant' ? 'AI' : 'Ban'} size="xsm" tooltip={false} />}
+                        metadata={
+                          msg.role === 'assistant' ? (
+                            <IconButton
+                              label="Nghe AI đọc"
+                              icon={<Icon icon={VolumeIcon} />}
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => speak(msg.content)}
+                            />
+                          ) : undefined
+                        }
+                      >
+                        <ChatMessageBubble>{msg.content}</ChatMessageBubble>
+                      </ChatMessage>
 
-              {streamingReply && (
-                <div className="el-chat-turn is-assistant">
-                  <HStack gap={2} align="center">
-                    <Avatar name="AI" size="xsm" tooltip={false} />
-                    <Text type="supporting">AI Tutor</Text>
-                  </HStack>
-                  <div className="el-chat-bubble">{streamingReply}</div>
-                </div>
-              )}
-            </div>
+                      {hasFeedback && fb && (
+                        <Card padding={3} variant="muted">
+                          <VStack gap={2}>
+                            <Text type="label" weight="semibold">
+                              Gợi ý sửa câu
+                            </Text>
+                            {fb.corrected_sentence && <Text>{fb.corrected_sentence}</Text>}
+                            {fb.suggestions && fb.suggestions.length > 0 && (
+                              <List listStyle="disc" density="compact">
+                                {fb.suggestions.map((sug, i) => (
+                                  <ListItem key={i} label={sug} />
+                                ))}
+                              </List>
+                            )}
+                            {fb.naturalness_note && <Text type="supporting">{fb.naturalness_note}</Text>}
+                          </VStack>
+                        </Card>
+                      )}
+                    </VStack>
+                  );
+                })}
 
-            <form onSubmit={handleSend}>
-              <VStack gap={3}>
-                <TextArea
-                  label="Câu trả lời của bạn (tiếng Anh)"
-                  value={input}
-                  onChange={setInput}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      void submitTurn();
-                    }
-                  }}
-                  rows={3}
-                  maxLength={2000}
-                  placeholder="Ví dụ: Hi, I would like an iced latte with oat milk, please."
-                  width="100%"
+                {streamingReply && (
+                  <ChatMessage
+                    sender="assistant"
+                    name="AI Tutor"
+                    avatar={<Avatar name="AI" size="xsm" tooltip={false} />}
+                  >
+                    <ChatMessageBubble>{streamingReply}</ChatMessageBubble>
+                  </ChatMessage>
+                )}
+              </ChatMessageList>
+            </VStack>
+
+            <ChatComposer
+              value={input}
+              onChange={setInput}
+              onSubmit={(value) => void submitTurn(value)}
+              isDisabled={!session || sending}
+              placeholder="Ví dụ: Hi, I would like an iced latte with oat milk, please."
+              elevation="none"
+              sendActions={
+                <IconButton
+                  label={listening ? 'Đang nghe giọng nói...' : 'Nói bằng micro'}
+                  icon={<Icon icon={MicIcon} />}
+                  size="sm"
+                  variant="ghost"
+                  isDisabled={listening || sending}
+                  onClick={handleVoiceInput}
                 />
-                <HStack justify="between" align="center" wrap="wrap" gap={2}>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    label={listening ? 'Đang nghe giọng nói...' : 'Nói bằng micro'}
-                    isDisabled={listening || sending}
-                    onClick={handleVoiceInput}
-                  />
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    label="Gửi câu thoại"
-                    isLoading={sending}
-                    isDisabled={!session || !input.trim()}
-                  />
-                </HStack>
-              </VStack>
-            </form>
+              }
+            />
           </VStack>
         </Card>
 
-        <VStack gap={3}>
-          <Text type="large" weight="semibold" as="h2">
-            Chọn tình huống
-          </Text>
-          {scenarios.map((sc) => (
-            <Card key={sc.id} padding={3}>
-              <VStack gap={2}>
-                <HStack justify="between" align="center">
-                  <Badge variant="info" label={sc.level} />
-                </HStack>
-                <Text weight="semibold">{sc.title}</Text>
-                <Text type="supporting">{sc.description}</Text>
-                <Button
-                  label="Bắt đầu hội thoại mới"
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => startScenario(sc.slug)}
-                />
-              </VStack>
-            </Card>
-          ))}
-          <Button label="Hội thoại tự do" variant="ghost" size="sm" onClick={() => startScenario(undefined)} />
-        </VStack>
-      </div>
+        {!isNarrow && (
+          <VStack gap={3}>
+            <Text type="large" weight="semibold" as="h2">
+              Chọn tình huống
+            </Text>
+            <Card padding={2}>{scenarioList}</Card>
+          </VStack>
+        )}
+      </VStack>
+
+      {isNarrow && (
+        <Dialog isOpen={isScenarioOpen} onOpenChange={setIsScenarioOpen} width={420} padding={3}>
+          <VStack gap={3}>
+            <Text type="large" weight="semibold" as="h2">
+              Chọn tình huống
+            </Text>
+            {scenarioList}
+          </VStack>
+        </Dialog>
+      )}
     </VStack>
   );
 }
