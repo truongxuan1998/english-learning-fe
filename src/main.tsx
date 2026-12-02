@@ -1,0 +1,27 @@
+import { StrictMode, type ComponentProps } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Link as RouterLink } from 'react-router-dom';
+import { LinkProvider } from '@astryxdesign/core/Link';
+import { Theme } from '@astryxdesign/core/theme';
+import { neutralTheme } from '@astryxdesign/theme-neutral/built';
+import App from './App';
+import { AuthProvider } from './contexts/AuthContext';
+import './styles/app.css';
+
+function RouterLinkAdapter({ href, to, ...rest }: ComponentProps<typeof RouterLink> & { href?: string }) {
+  return <RouterLink to={to ?? href ?? '/'} {...rest} />;
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <Theme theme={neutralTheme}>
+      <BrowserRouter>
+        <LinkProvider component={RouterLinkAdapter}>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </LinkProvider>
+      </BrowserRouter>
+    </Theme>
+  </StrictMode>,
+);
