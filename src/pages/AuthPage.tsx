@@ -69,7 +69,7 @@ export function AuthPage() {
   const { mode: themeMode, setMode: setThemeMode } = useThemeMode();
   const location = useLocation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const initialMode: AuthMode =
     location.pathname === '/register'
@@ -100,6 +100,13 @@ export function AuthPage() {
     setErrorMsg('');
     setInfoMsg('');
   }, [initialMode]);
+
+  // Remove the single-use reset token from the address bar and browser history once it is in state.
+  useEffect(() => {
+    if (searchParams.has('token')) {
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   useEffect(() => {
     if (user) {
