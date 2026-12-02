@@ -4,8 +4,11 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { HStack } from '@astryxdesign/core/HStack';
+import { useMediaQuery } from '@astryxdesign/core/hooks';
+import { List, ListItem } from '@astryxdesign/core/List';
 import { Markdown } from '@astryxdesign/core/Markdown';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -27,6 +30,7 @@ export function GrammarPage() {
   const [submittingId, setSubmittingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const isNarrow = useMediaQuery('(max-width: 900px)');
 
   useEffect(() => {
     let active = true;
@@ -135,26 +139,35 @@ export function GrammarPage() {
       ) : topics.length === 0 ? (
         <Banner status="info" title="Chưa có bài học nào ở cấp độ này" />
       ) : (
-        <div className="el-grid-two">
-          <VStack gap={2}>
-            {topics.map((t) => (
-              <Card key={t.id} padding={3} variant={t.slug === selectedSlug ? 'muted' : 'default'}>
-                <VStack gap={2}>
-                  <HStack justify="between" align="center">
-                    <Badge variant="info" label={t.level} />
-                  </HStack>
-                  <Text weight="semibold">{t.title}</Text>
-                  <Text type="supporting">{t.summary}</Text>
-                  <Button
-                    label={t.slug === selectedSlug ? 'Đang học' : 'Mở bài'}
-                    size="sm"
-                    variant={t.slug === selectedSlug ? 'primary' : 'secondary'}
+        <VStack className="el-grid-two" gap={5}>
+          {isNarrow ? (
+            <Selector
+              label="Chủ đề ngữ pháp"
+              options={topics.map((t) => ({ value: t.slug, label: `${t.level} • ${t.title}` }))}
+              value={selectedSlug}
+              onChange={(val) => val && handleSelectTopic(val)}
+              width="100%"
+            />
+          ) : (
+            <Card padding={2}>
+              <List hasDividers>
+                {topics.map((t) => (
+                  <ListItem
+                    key={t.id}
+                    isSelected={t.slug === selectedSlug}
                     onClick={() => handleSelectTopic(t.slug)}
+                    startContent={<Badge variant="info" label={t.level} />}
+                    label={t.title}
+                    description={
+                      <Text type="supporting" maxLines={1}>
+                        {t.summary}
+                      </Text>
+                    }
                   />
-                </VStack>
-              </Card>
-            ))}
-          </VStack>
+                ))}
+              </List>
+            </Card>
+          )}
 
           <VStack gap={4}>
             {detail && (
@@ -253,7 +266,7 @@ export function GrammarPage() {
               </>
             )}
           </VStack>
-        </div>
+        </VStack>
       )}
     </VStack>
   );
