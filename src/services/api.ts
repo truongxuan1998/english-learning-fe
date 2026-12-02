@@ -19,7 +19,7 @@ import type {
 } from '../types/api';
 
 const TOKEN_KEY = 'el_access_token';
-const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
+const API_BASE = (import.meta.env.API_BASE_URL ?? '').replace(/\/+$/, '');
 
 let onUnauthorizedHandler: (() => void) | null = null;
 
