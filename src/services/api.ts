@@ -126,6 +126,10 @@ export const authApi = {
   updateMe(payload: { display_name?: string; current_level?: CEFRLevel; daily_goal_minutes?: number }) {
     return request<UserProfile>('/api/v1/auth/me', { method: 'PATCH', body: JSON.stringify(payload) });
   },
+
+  logoutAll() {
+    return request<{ message: string }>('/api/v1/auth/logout-all', { method: 'POST' });
+  },
 };
 
 export const roadmapApi = {

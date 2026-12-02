@@ -20,11 +20,12 @@ import type { CEFRLevel } from '../types/api';
 const LEVELS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 export function ProfilePage() {
-  const { user, refreshMe } = useAuth();
+  const { user, refreshMe, logout } = useAuth();
   const [displayName, setDisplayName] = useState(user?.display_name ?? '');
   const [level, setLevel] = useState<CEFRLevel>(user?.current_level ?? 'A2');
   const [dailyGoal, setDailyGoal] = useState(String(user?.daily_goal_minutes ?? 15));
   const [saving, setSaving] = useState(false);
+  const [loggingOutAll, setLoggingOutAll] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -81,6 +82,19 @@ export function ProfilePage() {
     setNotes((prev) => prev.filter((n) => n.id !== id));
   };
 
+  const handleLogoutAll = async () => {
+    setLoggingOutAll(true);
+    setError('');
+    try {
+      await authApi.logoutAll();
+      logout();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Không thể đăng xuất khỏi mọi thiết bị');
+    } finally {
+      setLoggingOutAll(false);
+    }
+  };
+
   return (
     <div className="el-stack-lg">
       <div className="el-row-between">
@@ -122,6 +136,13 @@ export function ProfilePage() {
             </div>
             <TextInput label="Mục tiêu học mỗi ngày (phút)" value={dailyGoal} onChange={setDailyGoal} width="100%" />
             <Button type="submit" label="Lưu thay đổi" variant="primary" isLoading={saving} />
+            <Button
+              type="button"
+              label="Đăng xuất khỏi mọi thiết bị"
+              variant="secondary"
+              isLoading={loggingOutAll}
+              onClick={handleLogoutAll}
+            />
           </form>
         </Card>
 
