@@ -1,9 +1,11 @@
 import { StrictMode, type ComponentProps } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link as RouterLink } from 'react-router-dom';
+import { InternationalizationProvider } from '@astryxdesign/core/i18n';
+import viVN from '@astryxdesign/core/locales/vi-VN.generated.js';
 import { LinkProvider } from '@astryxdesign/core/Link';
 import { Theme } from '@astryxdesign/core/theme';
-import { neutralTheme } from '@astryxdesign/theme-neutral/built';
+import { themes, defaultThemeSlug } from './astryx-themes';
 import App from './App';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeModeProvider, useThemeMode } from './contexts/ThemeContext';
@@ -16,14 +18,16 @@ function RouterLinkAdapter({ href, to, ...rest }: ComponentProps<typeof RouterLi
 function ThemedRoot() {
   const { mode } = useThemeMode();
   return (
-    <Theme theme={neutralTheme} mode={mode}>
-      <BrowserRouter>
-        <LinkProvider component={RouterLinkAdapter}>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
-        </LinkProvider>
-      </BrowserRouter>
+    <Theme theme={themes[defaultThemeSlug]} mode={mode}>
+      <InternationalizationProvider locale="vi-VN" messages={{ 'vi-VN': viVN }}>
+        <BrowserRouter>
+          <LinkProvider component={RouterLinkAdapter}>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          </LinkProvider>
+        </BrowserRouter>
+      </InternationalizationProvider>
     </Theme>
   );
 }
