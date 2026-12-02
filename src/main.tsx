@@ -28,6 +28,14 @@ function ThemedRoot() {
   );
 }
 
+window.addEventListener('vite:preloadError', () => {
+  // Chỉ reload 1 lần để tránh vòng lặp vô hạn
+  if (!sessionStorage.getItem('el_chunk_reload')) {
+    sessionStorage.setItem('el_chunk_reload', '1');
+    window.location.reload();
+  }
+});
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeModeProvider>
