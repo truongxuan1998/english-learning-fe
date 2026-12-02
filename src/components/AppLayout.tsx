@@ -65,7 +65,7 @@ export function AppLayout() {
             >
               <SegmentedControlItem value="light" label="Sáng" />
               <SegmentedControlItem value="dark" label="Tối" />
-              <SegmentedControlItem value="system" label="Auto" />
+              <SegmentedControlItem value="system" label="Tự động" />
             </SegmentedControl>
 
             {user && (

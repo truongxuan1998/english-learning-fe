@@ -114,7 +114,7 @@ body,
 .el-auth-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   background: var(--color-background-body);
 }
 
@@ -123,25 +123,78 @@ body,
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 40px 48px;
+  padding: 28px 40px 24px;
   border-right: 1px solid var(--color-border);
   background:
-    radial-gradient(640px 420px at 18% 12%, color-mix(in oklch, var(--color-text-primary) 7%, transparent), transparent 70%),
-    radial-gradient(520px 380px at 88% 88%, color-mix(in oklch, var(--color-text-primary) 5%, transparent), transparent 72%),
+    radial-gradient(560px 360px at 20% 14%, color-mix(in oklch, var(--color-text-primary) 6%, transparent), transparent 70%),
+    radial-gradient(480px 320px at 85% 88%, color-mix(in oklch, var(--color-text-primary) 4%, transparent), transparent 72%),
     var(--color-background-surface);
   overflow: hidden;
 }
 
+.el-auth-header {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.el-auth-header-right {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.el-auth-mobile-brand {
+  display: none;
+}
+
 .el-auth-preview-stack {
-  max-width: 500px;
+  width: 100%;
+  max-width: 512px;
+  margin: 0 auto;
 }
 
 .el-auth-preview-card {
-  border: 1px solid var(--color-border);
+  border: 1px solid color-mix(in oklch, var(--color-border) 85%, transparent);
   border-radius: var(--radius-container);
   background: var(--color-background-body);
-  padding: 18px 20px;
-  box-shadow: var(--shadow-low);
+  padding: 16px 18px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.el-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  border: 1px solid var(--color-border);
+  background: var(--color-background-muted);
+  color: var(--color-text-secondary);
+}
+
+.el-pill-green {
+  background: color-mix(in oklch, #16a34a 11%, var(--color-background-body));
+  color: color-mix(in oklch, #15803d 88%, var(--color-text-primary));
+  border-color: color-mix(in oklch, #16a34a 26%, var(--color-border));
+}
+
+.el-pill-blue {
+  background: color-mix(in oklch, #2563eb 10%, var(--color-background-body));
+  color: color-mix(in oklch, #1d4ed8 88%, var(--color-text-primary));
+  border-color: color-mix(in oklch, #2563eb 24%, var(--color-border));
+}
+
+.el-pill-indigo {
+  background: color-mix(in oklch, #4f46e5 10%, var(--color-background-body));
+  color: color-mix(in oklch, #4338ca 88%, var(--color-text-primary));
+  border-color: color-mix(in oklch, #4f46e5 24%, var(--color-border));
 }
 
 .el-auth-form-pane {
@@ -149,7 +202,7 @@ body,
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 24px 32px;
+  padding: 28px 40px 24px;
 }
 
 .el-auth-form-center {
@@ -157,12 +210,107 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 0;
+  padding: 16px 0;
 }
 
 .el-auth-card {
   width: 100%;
   max-width: 440px;
+}
+
+.el-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.el-required-mark {
+  color: #dc2626;
+  margin-left: 3px;
+  font-weight: 600;
+}
+
+.el-inline-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.el-inline-link:hover {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+}
+
+.el-password-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.el-password-wrap input {
+  padding-right: 40px !important;
+}
+
+.el-password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  z-index: 2;
+}
+
+.el-password-toggle:hover {
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
+}
+
+.el-theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-element);
+  border: 1px solid var(--color-border);
+  background: var(--color-background-surface);
+}
+
+.el-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.el-theme-btn:hover {
+  color: var(--color-text-primary);
+}
+
+.el-theme-btn.is-active {
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
 }
 
 .el-select {
@@ -324,6 +472,15 @@ body,
 
   .el-auth-showcase {
     display: none;
+  }
+
+  .el-auth-header-right {
+    justify-content: space-between;
+  }
+
+  .el-auth-mobile-brand {
+    display: inline-flex;
+    align-items: center;
   }
 
   .el-auth-form-pane {

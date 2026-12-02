@@ -1,5 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Badge } from '@astryxdesign/core/Badge';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
@@ -18,6 +17,52 @@ import type { CEFRLevel } from '../types/api';
 type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
 
 const CEFR_LEVELS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+function SunIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    </svg>
+  );
+}
+
+function MonitorIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="20" height="14" x="2" y="3" rx="2" />
+      <line x1="8" x2="16" y1="21" y2="21" />
+      <line x1="12" x2="12" y1="17" y2="21" />
+    </svg>
+  );
+}
+
+function EyeIcon({ open }: { open: boolean }) {
+  if (open) {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+      <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+      <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+      <path d="m2 2 20 20" />
+    </svg>
+  );
+}
 
 export function AuthPage() {
   const { user, login, register } = useAuth();
@@ -77,8 +122,21 @@ export function AuthPage() {
     setErrorMsg('');
     setInfoMsg('');
     setDevToken('');
-    setSubmitting(true);
 
+    if ((mode === 'login' || mode === 'register' || mode === 'forgot') && !email.trim()) {
+      setErrorMsg('Vui lòng nhập email.');
+      return;
+    }
+    if ((mode === 'login' || mode === 'register') && !password) {
+      setErrorMsg('Vui lòng nhập mật khẩu.');
+      return;
+    }
+    if (mode === 'reset' && (!resetToken.trim() || !newPassword)) {
+      setErrorMsg('Vui lòng nhập đầy đủ mã xác nhận và mật khẩu mới.');
+      return;
+    }
+
+    setSubmitting(true);
     try {
       if (mode === 'login') {
         await login(email, password);
@@ -113,8 +171,8 @@ export function AuthPage() {
   };
 
   const titles: Record<AuthMode, string> = {
-    login: 'Đăng nhập',
-    register: 'Tạo tài khoản',
+    login: 'Chào mừng quay lại',
+    register: 'Tạo tài khoản mới',
     forgot: 'Khôi phục mật khẩu',
     reset: 'Đặt mật khẩu mới',
   };
@@ -126,26 +184,32 @@ export function AuthPage() {
     reset: 'Dán mã xác nhận từ email và chọn mật khẩu mới.',
   };
 
+  const themeOptions: { value: ThemeMode; title: string; icon: ReactNode }[] = [
+    { value: 'light', title: 'Giao diện Sáng', icon: <SunIcon /> },
+    { value: 'dark', title: 'Giao diện Tối', icon: <MoonIcon /> },
+    { value: 'system', title: 'Tự động theo hệ thống', icon: <MonitorIcon /> },
+  ];
+
   return (
     <div className="el-auth-shell">
       <aside className="el-auth-showcase" aria-label="Giới thiệu English Path">
-        <HStack justify="between" align="center">
+        <div className="el-auth-header">
           <HStack gap={2} align="center">
             <Text type="large" weight="bold">
               English Path
             </Text>
-            <Badge variant="info" label="A1 → C1" />
+            <span className="el-pill el-pill-blue">A1 → C1</span>
           </HStack>
-          <Badge variant="neutral" label="Go Fiber + React 19" />
-        </HStack>
+          <span className="el-pill">Học cùng AI Tutor</span>
+        </div>
 
         <div className="el-auth-preview-stack">
-          <VStack gap={5}>
+          <VStack gap={4}>
             <VStack gap={2}>
-              <Text type="display-1" weight="bold" as="h2">
+              <Text type="display-2" weight="bold" as="h2">
                 Học chắc ngữ pháp, nói tự nhiên mỗi ngày.
               </Text>
-              <Text type="large" color="secondary">
+              <Text color="secondary">
                 Lộ trình liền mạch từ cấu trúc câu, thẻ từ vựng SRS đến thực hành hội thoại cùng AI Tutor.
               </Text>
             </VStack>
@@ -156,13 +220,13 @@ export function AuthPage() {
                   <Text type="label" weight="semibold">
                     Chặng 1 • Nền tảng giao tiếp A2
                   </Text>
-                  <Badge variant="success" label="Streak 7 ngày" />
+                  <span className="el-pill el-pill-green">Streak 7 ngày</span>
                 </HStack>
                 <ProgressBar label="Tiến độ minh họa" isLabelHidden value={67} max={100} variant="success" />
                 <HStack gap={2} wrap="wrap">
-                  <Badge variant="neutral" label="Present Simple ✓" />
-                  <Badge variant="neutral" label="SRS 18 từ ✓" />
-                  <Badge variant="info" label="Đang học: Coffee Shop AI" />
+                  <span className="el-pill">Present Simple ✓</span>
+                  <span className="el-pill">SRS 18 từ ✓</span>
+                  <span className="el-pill el-pill-blue">Đang học: Coffee Shop AI</span>
                 </HStack>
               </VStack>
             </div>
@@ -173,7 +237,7 @@ export function AuthPage() {
                   <Text type="label" weight="semibold">
                     AI Tutor sửa câu tức thì
                   </Text>
-                  <Badge variant="info" label="Roleplay" />
+                  <span className="el-pill el-pill-indigo">Roleplay</span>
                 </HStack>
                 <Text type="supporting">Bạn: &ldquo;I am agree with your idea.&rdquo;</Text>
                 <Text weight="medium">
@@ -188,25 +252,32 @@ export function AuthPage() {
       </aside>
 
       <section className="el-auth-form-pane">
-        <HStack justify="between" align="center" wrap="wrap" gap={2}>
-          <Text type="large" weight="bold">
-            English Path
-          </Text>
-          <SegmentedControl
-            label="Chế độ màu"
-            size="sm"
-            value={themeMode}
-            onChange={(val) => setThemeMode(val as ThemeMode)}
-          >
-            <SegmentedControlItem value="light" label="Sáng" />
-            <SegmentedControlItem value="dark" label="Tối" />
-            <SegmentedControlItem value="system" label="Auto" />
-          </SegmentedControl>
-        </HStack>
+        <div className="el-auth-header-right">
+          <div className="el-auth-mobile-brand">
+            <Text type="large" weight="bold">
+              English Path
+            </Text>
+          </div>
+          <div className="el-theme-switch" role="group" aria-label="Chọn giao diện sáng tối">
+            {themeOptions.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                title={opt.title}
+                aria-label={opt.title}
+                aria-pressed={themeMode === opt.value}
+                className={`el-theme-btn${themeMode === opt.value ? ' is-active' : ''}`}
+                onClick={() => setThemeMode(opt.value)}
+              >
+                {opt.icon}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="el-auth-form-center">
           <div className="el-auth-card">
-            <Card padding={6} elevation="med">
+            <Card padding={6} elevation="low">
               <form onSubmit={handleSubmit}>
                 <VStack gap={4}>
                   <VStack gap={1}>
@@ -233,52 +304,81 @@ export function AuthPage() {
                   {devToken && (
                     <Banner
                       status="info"
-                      title="Dev Reset Token (chỉ hiện ở local)"
+                      title="Mã đặt lại mật khẩu (Local)"
                       description={`Token: ${devToken}`}
-                      endContent={<Button label="Dùng token này" size="sm" onClick={() => switchMode('reset')} />}
+                      endContent={<Button label="Dùng mã này" size="sm" onClick={() => switchMode('reset')} />}
                     />
                   )}
 
                   {(mode === 'login' || mode === 'register' || mode === 'forgot') && (
-                    <TextInput
-                      type="email"
-                      label="Email"
-                      value={email}
-                      onChange={setEmail}
-                      placeholder="you@example.com"
-                      autoComplete="email"
-                      hasAutoFocus
-                      isRequired
-                      width="100%"
-                    />
+                    <VStack gap={1}>
+                      <div className="el-label-row">
+                        <Text type="label" weight="medium">
+                          Email
+                          <span className="el-required-mark" aria-hidden="true">
+                            *
+                          </span>
+                        </Text>
+                      </div>
+                      <TextInput
+                        type="email"
+                        label="Email"
+                        isLabelHidden
+                        value={email}
+                        onChange={setEmail}
+                        placeholder="you@example.com"
+                        autoComplete="email"
+                        hasAutoFocus
+                        width="100%"
+                      />
+                    </VStack>
                   )}
 
                   {(mode === 'login' || mode === 'register') && (
                     <VStack gap={1}>
-                      <TextInput
-                        type={showPassword ? 'text' : 'password'}
-                        label="Mật khẩu"
-                        value={password}
-                        onChange={setPassword}
-                        placeholder="Tối thiểu 8 ký tự"
-                        autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                        status={
-                          mode === 'register' && password.length > 0 && password.length < 8
-                            ? { type: 'warning', message: 'Mật khẩu cần ít nhất 8 ký tự' }
-                            : undefined
-                        }
-                        isRequired
-                        width="100%"
-                      />
-                      <HStack justify="end">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                          onClick={() => setShowPassword((v) => !v)}
+                      <div className="el-label-row">
+                        <Text type="label" weight="medium">
+                          Mật khẩu
+                          <span className="el-required-mark" aria-hidden="true">
+                            *
+                          </span>
+                        </Text>
+                        {mode === 'login' && (
+                          <button
+                            type="button"
+                            className="el-inline-link"
+                            onClick={() => switchMode('forgot')}
+                          >
+                            Quên mật khẩu?
+                          </button>
+                        )}
+                      </div>
+                      <div className="el-password-wrap">
+                        <TextInput
+                          type={showPassword ? 'text' : 'password'}
+                          label="Mật khẩu"
+                          isLabelHidden
+                          value={password}
+                          onChange={setPassword}
+                          placeholder="Tối thiểu 8 ký tự"
+                          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                          status={
+                            mode === 'register' && password.length > 0 && password.length < 8
+                              ? { type: 'warning', message: 'Mật khẩu cần ít nhất 8 ký tự' }
+                              : undefined
+                          }
+                          width="100%"
                         />
-                      </HStack>
+                        <button
+                          type="button"
+                          className="el-password-toggle"
+                          aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                          title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                          onClick={() => setShowPassword((v) => !v)}
+                        >
+                          <EyeIcon open={showPassword} />
+                        </button>
+                      </div>
                     </VStack>
                   )}
 
@@ -323,23 +423,55 @@ export function AuthPage() {
 
                   {mode === 'reset' && (
                     <>
-                      <TextInput
-                        label="Mã xác nhận (Reset Token)"
-                        value={resetToken}
-                        onChange={setResetToken}
-                        isRequired
-                        width="100%"
-                      />
-                      <TextInput
-                        type={showPassword ? 'text' : 'password'}
-                        label="Mật khẩu mới"
-                        value={newPassword}
-                        onChange={setNewPassword}
-                        placeholder="Tối thiểu 8 ký tự"
-                        autoComplete="new-password"
-                        isRequired
-                        width="100%"
-                      />
+                      <VStack gap={1}>
+                        <div className="el-label-row">
+                          <Text type="label" weight="medium">
+                            Mã xác nhận
+                            <span className="el-required-mark" aria-hidden="true">
+                              *
+                            </span>
+                          </Text>
+                        </div>
+                        <TextInput
+                          label="Mã xác nhận"
+                          isLabelHidden
+                          value={resetToken}
+                          onChange={setResetToken}
+                          placeholder="Dán mã xác nhận từ email"
+                          width="100%"
+                        />
+                      </VStack>
+                      <VStack gap={1}>
+                        <div className="el-label-row">
+                          <Text type="label" weight="medium">
+                            Mật khẩu mới
+                            <span className="el-required-mark" aria-hidden="true">
+                              *
+                            </span>
+                          </Text>
+                        </div>
+                        <div className="el-password-wrap">
+                          <TextInput
+                            type={showPassword ? 'text' : 'password'}
+                            label="Mật khẩu mới"
+                            isLabelHidden
+                            value={newPassword}
+                            onChange={setNewPassword}
+                            placeholder="Tối thiểu 8 ký tự"
+                            autoComplete="new-password"
+                            width="100%"
+                          />
+                          <button
+                            type="button"
+                            className="el-password-toggle"
+                            aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                            title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                            onClick={() => setShowPassword((v) => !v)}
+                          >
+                            <EyeIcon open={showPassword} />
+                          </button>
+                        </div>
+                      </VStack>
                     </>
                   )}
 
@@ -360,17 +492,14 @@ export function AuthPage() {
                     }
                   />
 
-                  <HStack justify="between" align="center" wrap="wrap">
+                  <HStack justify="center" align="center" wrap="wrap" gap={2}>
                     {mode === 'login' ? (
-                      <>
-                        <Button label="Quên mật khẩu?" variant="ghost" size="sm" onClick={() => switchMode('forgot')} />
-                        <Button
-                          label="Chưa có tài khoản? Đăng ký"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => switchMode('register')}
-                        />
-                      </>
+                      <Button
+                        label="Chưa có tài khoản? Đăng ký ngay"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => switchMode('register')}
+                      />
                     ) : (
                       <>
                         <Button
@@ -392,7 +521,7 @@ export function AuthPage() {
         </div>
 
         <HStack justify="center">
-          <Text type="supporting">Bảo mật JWT • Dữ liệu học đồng bộ đa nền tảng</Text>
+          <Text type="supporting">Bảo mật tài khoản • Đồng bộ tiến độ đa thiết bị</Text>
         </HStack>
       </section>
     </div>
