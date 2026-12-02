@@ -9,78 +9,6 @@ body,
   color: var(--color-text-primary);
 }
 
-.el-shell {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-}
-
-.el-sidebar {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 20px 16px;
-  border-right: 1px solid var(--color-border);
-  background: var(--color-background-surface);
-}
-
-.el-brand {
-  padding: 4px 8px 16px;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.el-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 16px;
-}
-
-.el-nav-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border-radius: var(--radius-element);
-  border: 1px solid transparent;
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  font-weight: 500;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
-}
-
-.el-nav-link:hover {
-  background: var(--color-background-muted);
-  color: var(--color-text-primary);
-}
-
-.el-nav-link.is-active {
-  background: var(--color-background-card);
-  color: var(--color-text-primary);
-  border-color: var(--color-border);
-  font-weight: 600;
-}
-
-.el-sidebar-footer {
-  padding-top: 16px;
-  border-top: 1px solid var(--color-border);
-}
-
-.el-main {
-  min-width: 0;
-  padding: 28px 32px 56px;
-  max-width: 1140px;
-  width: 100%;
-  margin: 0 auto;
-}
-
-.el-mobile-bar {
-  display: none;
-}
-
 .el-grid-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -433,35 +361,6 @@ body,
 }
 
 @media (max-width: 900px) {
-  .el-shell {
-    grid-template-columns: 1fr;
-  }
-
-  .el-sidebar {
-    display: none;
-  }
-
-  .el-mobile-bar {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-background-surface);
-  }
-
-  .el-mobile-nav {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-  }
-
-  .el-main {
-    padding: 20px 16px 40px;
-  }
-
   .el-grid-two,
   .el-grid-main-aside,
   .el-auth-shell {
