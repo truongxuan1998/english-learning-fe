@@ -211,19 +211,17 @@ export function GrammarPage() {
                             {ex.question_type === 'multiple_choice' &&
                             Array.isArray(ex.options) &&
                             ex.options.length > 0 ? (
-                              <VStack gap={2}>
+                              <List>
                                 {ex.options.map((opt, optIdx) => (
-                                  <button
+                                  <ListItem
                                     key={opt}
-                                    type="button"
-                                    className={`el-quiz-option${currentAnswer === opt ? ' is-selected' : ''}`}
+                                    isSelected={currentAnswer === opt}
                                     onClick={() => setAnswers((prev) => ({ ...prev, [ex.id]: opt }))}
-                                  >
-                                    <span className="el-quiz-key">{OPTION_LETTERS[optIdx] ?? optIdx + 1}</span>
-                                    <span>{opt}</span>
-                                  </button>
+                                    startContent={<Badge variant="neutral" label={OPTION_LETTERS[optIdx] ?? String(optIdx + 1)} />}
+                                    label={opt}
+                                  />
                                 ))}
-                              </VStack>
+                              </List>
                             ) : (
                               <TextInput
                                 label="Nhập đáp án"

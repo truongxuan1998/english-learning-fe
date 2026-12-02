@@ -211,7 +211,7 @@ export function ConversationPage() {
   );
 
   return (
-    <VStack className="el-chat-page" gap={4}>
+    <VStack gap={4}>
       <VStack gap={1}>
         <Text type="display-3" weight="bold" as="h1">
           Luyện giao tiếp AI & Sửa ngữ pháp
