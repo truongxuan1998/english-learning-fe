@@ -361,13 +361,28 @@ export function AuthPage() {
                   />
 
                   <HStack justify="between" align="center" wrap="wrap">
-                    {mode !== 'login' ? (
-                      <Button label="Quay lại đăng nhập" variant="ghost" size="sm" onClick={() => switchMode('login')} />
+                    {mode === 'login' ? (
+                      <>
+                        <Button label="Quên mật khẩu?" variant="ghost" size="sm" onClick={() => switchMode('forgot')} />
+                        <Button
+                          label="Chưa có tài khoản? Đăng ký"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => switchMode('register')}
+                        />
+                      </>
                     ) : (
-                      <Button label="Quên mật khẩu?" variant="ghost" size="sm" onClick={() => switchMode('forgot')} />
-                    )}
-                    {mode === 'forgot' && (
-                      <Button label="Đã có mã xác nhận?" variant="ghost" size="sm" onClick={() => switchMode('reset')} />
+                      <>
+                        <Button
+                          label="Đã có tài khoản? Đăng nhập"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => switchMode('login')}
+                        />
+                        {mode === 'forgot' && (
+                          <Button label="Đã có mã xác nhận?" variant="ghost" size="sm" onClick={() => switchMode('reset')} />
+                        )}
+                      </>
                     )}
                   </HStack>
                 </VStack>
